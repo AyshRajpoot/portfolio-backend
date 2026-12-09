@@ -52,6 +52,15 @@ app.use("/api/admin", (req, res, next) => {
 // ─── API routes (/api/*) ───
 app.use("/api", apiRoutes);
 
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    ok: true,
+    service: "portfolio-backend",
+    message: "API is running",
+    health: "/api/health",
+  });
+});
+
 // ─── production: React frontend ka build serve karo (frontend/dist) ───
 const dist = path.resolve(__dirname, "../frontend/dist");
 if (fs.existsSync(dist)) {
