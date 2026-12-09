@@ -4,8 +4,8 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// root .env load karo (backend folder ke ek level upar)
-dotenv.config({ path: path.resolve(__dirname, "../../.env") });
+// Backend secrets are kept inside the backend folder.
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 function str(key, fallback = "") {
   return process.env[key] ?? fallback;
