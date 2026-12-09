@@ -123,7 +123,9 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: err.message || "Server error" });
 });
 
-// ─── start ───
+export default app;
+
+// ─── start local server ───
 connectDB()
   .then(async () => {
     await ensureSeed();
@@ -134,6 +136,8 @@ connectDB()
     process.exit(1);
   });
 
-app.listen(env.port, () => {
-  console.log(`[backend] Express API running on http://localhost:${env.port}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(env.port, () => {
+    console.log(`[backend] Express API running on http://localhost:${env.port}`);
+  });
+}
