@@ -125,16 +125,19 @@ app.use((err, req, res, next) => {
 
 export default app;
 
-// ─── start local server ───
-connectDB()
-  .then(async () => {
-    await ensureSeed();
-    console.log("[backend] MongoDB connected + seeded");
-  })
-  .catch((err) => {
-    console.error("[backend] MongoDB connection failed:", err.message);
-    process.exit(1);
-  });
+// Vercel functions connect lazily from the request controllers. Local server
+// startup can still warm the database and seed it once.
+if (!process.env.VERCEL) {
+  connectDB()
+    .then(async () => {
+      await ensureSeed();
+      console.log("[backend] MongoDB connected + seeded");
+    })
+    .catch((err) => {
+      console.error("[backend] MongoDB connection failed:", err.message);
+      process.exit(1);
+    });
+}
 
 if (!process.env.VERCEL) {
   app.listen(env.port, () => {
