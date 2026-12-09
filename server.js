@@ -31,7 +31,9 @@ app.use((req, res, next) => {
 // requests (default) + dev proxy work karte hain.
 app.use(
   cors({
-    origin: env.appOrigins.length ? env.appOrigins : true,
+    // Production API ko sirf explicitly configured frontend origins se allow
+    // karo; missing APP_ORIGIN par kisi bhi frontend ko access na do.
+    origin: env.appOrigins.length ? env.appOrigins : (env.isProduction ? false : true),
     credentials: true,
   })
 );
