@@ -12,6 +12,16 @@ import settingsRoutes from "./settings.routes.js";
 
 const router = Router();
 
+// Public deployment health check — useful for Render/Railway/Vercel monitoring.
+router.get("/health", (_req, res) => {
+  res.status(200).json({
+    ok: true,
+    service: "portfolio-backend",
+    message: "API is running",
+    timestamp: new Date().toISOString(),
+  });
+});
+
 router.use(authRoutes);
 router.use(siteRoutes);
 router.use(projectRoutes);
