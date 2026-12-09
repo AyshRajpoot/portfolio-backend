@@ -1,0 +1,21 @@
+{
+  "name": "ayesha-portfolio-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Express + MongoDB backend — MVC (models, controllers, routes, services, middleware)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mongoose": "^9.11.4",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^10.2.1"
+  }
+}
