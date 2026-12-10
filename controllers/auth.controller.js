@@ -16,47 +16,51 @@ import {
   upgradePasswordHash,
 } from "../services/auth.service.js";
 import { AdminAuditLogModel } from "../models/admin-audit-log.model.js";
+import { AdminLoginThrottleModel } from "../models/admin-login-throttle.model.js";
 
 // ─── Auth controller — token sessions, login throttling, audit trail ───
 
-const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
-const MAX_ATTEMPTS = 8;
-const attempts = new Map();
+const MAX_ATTEMPTS = 5;
+const LOCK_MINUTES = 5;
 
-function throttleKey(req) {
-  return requestIp(req) || "unknown";
-}
-
-function checkThrottle(req) {
-  const key = throttleKey(req);
+async function getThrottle(req) {
+  const ip = requestIp(req) || "unknown";
+  const entry = await AdminLoginThrottleModel.findOne({ ip }).lean();
   const now = Date.now();
-  const entry = attempts.get(key);
-  if (!entry || now - entry.first > ATTEMPT_WINDOW_MS) {
-    attempts.delete(key);
-    return { ok: true, key };
-  }
-  if (entry.count >= MAX_ATTEMPTS) {
+  if (entry?.lockedUntil && new Date(entry.lockedUntil).getTime() > now) {
     return {
       ok: false,
-      key,
-      retry: Math.max(1, Math.ceil((ATTEMPT_WINDOW_MS - (now - entry.first)) / 1000)),
+      ip,
+      retry: Math.max(1, Math.ceil((new Date(entry.lockedUntil).getTime() - now) / 1000)),
     };
   }
-  return { ok: true, key };
+  return { ok: true, ip, entry };
 }
 
-function recordFailure(key) {
-  const now = Date.now();
-  const entry = attempts.get(key);
-  if (!entry || now - entry.first > ATTEMPT_WINDOW_MS) {
-    attempts.set(key, { count: 1, first: now });
-  } else {
-    entry.count += 1;
+async function recordFailure(ip) {
+  const now = new Date();
+  const entry = await AdminLoginThrottleModel.findOne({ ip });
+  if (!entry) {
+    await AdminLoginThrottleModel.create({ ip, failures: 1, updatedAt: now });
+    return { locked: false, remaining: MAX_ATTEMPTS - 1 };
   }
+
+  entry.failures += 1;
+  entry.updatedAt = now;
+  if (entry.failures >= MAX_ATTEMPTS) {
+    const minutes = LOCK_MINUTES * (entry.lockLevel + 1);
+    entry.lockLevel += 1;
+    entry.failures = 0;
+    entry.lockedUntil = new Date(Date.now() + minutes * 60 * 1000);
+    await entry.save();
+    return { locked: true, minutes, retry: minutes * 60 };
+  }
+  await entry.save();
+  return { locked: false, remaining: MAX_ATTEMPTS - entry.failures };
 }
 
-function resetFailures(key) {
-  attempts.delete(key);
+async function resetFailures(ip) {
+  await AdminLoginThrottleModel.deleteOne({ ip });
 }
 
 async function audit(action, req, meta = {}) {
@@ -75,11 +79,12 @@ async function audit(action, req, meta = {}) {
 
 export async function login(req, res) {
   try {
-    const throttle = checkThrottle(req);
+    const throttle = await getThrottle(req);
     if (!throttle.ok) {
       res.setHeader("Retry-After", String(throttle.retry));
       return res.status(429).json({
-        error: `Too many login attempts. Try again in ${throttle.retry} seconds.`,
+        error: "Too many incorrect attempts. Your IP is temporarily blocked.",
+        retry: throttle.retry,
       });
     }
 
@@ -90,12 +95,22 @@ export async function login(req, res) {
 
     const ok = await verifyCredentials(email, password);
     if (!ok) {
-      recordFailure(throttle.key);
+      const failure = await recordFailure(throttle.ip);
       await audit("login.failed", req, { email: String(email).trim().toLowerCase() });
-      return res.status(401).json({ error: "Incorrect email or password" });
+      if (failure.locked) {
+        res.setHeader("Retry-After", String(failure.retry));
+        return res.status(429).json({
+          error: `Five incorrect attempts. Your IP is blocked for ${failure.minutes} minutes.`,
+          retry: failure.retry,
+        });
+      }
+      return res.status(401).json({
+        error: "Incorrect email or password",
+        remaining: failure.remaining,
+      });
     }
 
-    resetFailures(throttle.key);
+    await resetFailures(throttle.ip);
     await upgradePasswordHash(password);
 
     const user = await getAdminUser();
