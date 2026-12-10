@@ -28,7 +28,7 @@ export const env = {
   adminDefaultPassword: str("ADMIN_DEFAULT_PASSWORD", "ayesha2026"),
   adminDefaultToken: str("ADMIN_DEFAULT_TOKEN", ""),
   // Comma-separated list of allowed browser origins for credentialed requests.
-  appOrigins: str("APP_ORIGIN", "https://portfolio-frontend-5p6f69fqw-msayshrajpoot-5428.vercel.app")
+  appOrigins: str("APP_ORIGIN", "https://portfolio-frontend-4nx535bxy-msayshrajpoot-5428.vercel.app")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),
