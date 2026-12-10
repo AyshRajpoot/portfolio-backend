@@ -1,6 +1,6 @@
 import { ensureSeed, getSmtpConfig } from "../seed/index.js";
 import { SiteConfigModel } from "../models/site-config.model.js";
-import { sendMail } from "../services/mailer.service.js";
+import { sendMail, testEmailHtml } from "../services/mailer.service.js";
 import { DEFAULT_ADMIN_THEME } from "../seed/defaults.js";
 import { encryptSecret, decryptSecret } from "../services/secret.service.js";
 import { env } from "../config/env.js";
@@ -93,11 +93,7 @@ export async function sendTestEmail(req, res) {
   const result = await sendMail({
     to: smtp.notifyEmail || smtp.user,
     subject: "Portfolio Admin — Test Email",
-    html: `<div style="font-family:Arial,sans-serif;padding:24px">
-      <h2 style="color:#0f172a">Test email chal gaya ✓</h2>
-      <p style="color:#475569">Aapki SMTP configuration sahi kaam kar rahi hai.</p>
-      <p style="color:#94a3b8;font-size:13px">Ab se portfolio ke contact form ki har submission isi address pe aayegi: <b>${smtp.notifyEmail}</b></p>
-    </div>`,
+    html: testEmailHtml(smtp.notifyEmail || smtp.user),
   });
 
   if (!result.sent) {
