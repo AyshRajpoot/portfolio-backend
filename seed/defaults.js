@@ -25,6 +25,7 @@ export const DEFAULT_SITE = {
     fontBody: "Inter",
     cursor: false,
     animations: true,
+    faviconColor: "#4d9fff",
   },
   navbar: {
     logoText: "Ayesha",
