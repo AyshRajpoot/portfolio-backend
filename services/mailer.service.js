@@ -10,7 +10,7 @@ export function isSmtpConfigured(smtp) {
 export async function sendMail(input) {
   const smtp = await getSmtpConfig();
   if (!isSmtpConfigured(smtp)) {
-    return { sent: false, error: "SMTP configured nahi hai — Settings > Mail Configuration me detail add karein" };
+    return { sent: false, error: "SMTP is not configured. Add the details in Settings > Mail Configuration." };
   }
 
   try {

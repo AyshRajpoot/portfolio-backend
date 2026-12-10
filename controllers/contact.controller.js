@@ -55,7 +55,7 @@ export async function submitMessage(req, res) {
       ok: true,
       saved: true,
       mailed,
-      ...(mailed ? {} : { notice: "Message save ho gaya (email abhi send nahi hua)" }),
+      ...(mailed ? {} : { notice: "Message was saved, but the email could not be sent yet." }),
       ...(mailError && !mailed ? { mailError } : {}),
     });
   } catch {
