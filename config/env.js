@@ -28,7 +28,12 @@ export const env = {
   adminDefaultPassword: str("ADMIN_DEFAULT_PASSWORD", "ayesha2026"),
   adminDefaultToken: str("ADMIN_DEFAULT_TOKEN", ""),
   // Comma-separated list of allowed browser origins for credentialed requests.
-  appOrigins: str("APP_ORIGIN", "https://portfolio-frontend-4nx535bxy-msayshrajpoot-5428.vercel.app")
+  frontendUrl: str("FRONTEND_URL", "http://localhost:3000"),
+  backendUrl: str("BACKEND_URL", "http://localhost:5001"),
+  corsOrigins: str(
+    "CORS_ORIGINS",
+    str("APP_ORIGIN", str("FRONTEND_URL", "http://localhost:3000"))
+  )
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),

@@ -33,7 +33,7 @@ app.use(
   cors({
     // Production API ko sirf explicitly configured frontend origins se allow
     // karo; missing APP_ORIGIN par kisi bhi frontend ko access na do.
-    origin: env.appOrigins.length ? env.appOrigins : (env.isProduction ? false : true),
+    origin: env.corsOrigins.length ? env.corsOrigins : false,
     credentials: true,
   })
 );
