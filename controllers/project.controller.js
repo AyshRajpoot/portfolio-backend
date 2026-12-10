@@ -2,6 +2,8 @@ import { connectDB } from "../config/db.js";
 import { ensureSeed } from "../seed/index.js";
 import { ProjectModel } from "../models/project.model.js";
 import { validateProject } from "../services/validation.service.js";
+import { MediaModel } from "../models/media.model.js";
+import { deleteCloudinaryAsset } from "../services/cloudinary.service.js";
 
 // ─── Projects controller (CRUD + reorder) ───
 
@@ -43,6 +45,7 @@ export async function updateProject(req, res) {
     const error = validateProject(body, { partial: true });
     if (error) return res.status(400).json({ error });
 
+    const oldImages = Array.isArray(p.images) ? p.images : [];
     const set = (k, fallback) => (body[k] !== undefined ? String(body[k]) : fallback);
 
     p.title = set("title", p.title);
@@ -58,6 +61,19 @@ export async function updateProject(req, res) {
     if (body.visible !== undefined) p.visible = body.visible !== false;
 
     await p.save();
+    if (Array.isArray(body.images)) {
+      const currentUrls = new Set(body.images.map((image) => String(image?.url || "")).filter(Boolean));
+      const removed = oldImages.filter((image) => image?.url && !currentUrls.has(String(image.url)));
+      for (const image of removed) {
+        const stillUsed = await ProjectModel.exists({
+          _id: { $ne: p._id },
+          "images.url": image.url,
+        });
+        if (stillUsed) continue;
+        await deleteCloudinaryAsset(image);
+        await MediaModel.deleteMany({ url: image.url });
+      }
+    }
     res.json({ ok: true });
   } catch {
     res.status(500).json({ error: "Project update failed" });
@@ -67,6 +83,20 @@ export async function updateProject(req, res) {
 export async function deleteProject(req, res) {
   try {
     await ensureSeed();
+    const project = await ProjectModel.findById(req.params.id).lean();
+    if (!project) return res.status(404).json({ error: "Project not found" });
+    const images = Array.isArray(project.images) ? project.images : [];
+    for (const image of images) {
+      if (!image?.url) continue;
+      const used = await ProjectModel.exists({
+        _id: { $ne: project._id },
+        "images.url": image.url,
+      });
+      if (!used) {
+        await deleteCloudinaryAsset(image);
+        await MediaModel.deleteMany({ url: image.url });
+      }
+    }
     const res2 = await ProjectModel.deleteOne({ _id: req.params.id });
     if (res2.deletedCount === 0) {
       return res.status(404).json({ error: "Project not found" });

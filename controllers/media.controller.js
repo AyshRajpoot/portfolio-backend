@@ -4,6 +4,8 @@ import { SiteConfigModel } from "../models/site-config.model.js";
 import { decryptSecret } from "../services/secret.service.js";
 import { env } from "../config/env.js";
 import crypto from "node:crypto";
+import { deleteCloudinaryAsset } from "../services/cloudinary.service.js";
+import { ProjectModel } from "../models/project.model.js";
 
 // ─── Media controller (upload / list / delete / serve) ───
 
@@ -71,6 +73,13 @@ export async function uploadMedia(req, res) {
 export async function deleteMedia(req, res) {
   try {
     await ensureSeed();
+    const media = await MediaModel.findById(req.params.id).lean();
+    if (!media) return res.status(404).json({ error: "Media not found" });
+    const used = await ProjectModel.exists({ "images.url": media.url });
+    if (used) {
+      return res.status(409).json({ error: "This image is still used by a project. Remove it from the project first." });
+    }
+    if (media.url || media.publicId) await deleteCloudinaryAsset(media);
     const r = await MediaModel.deleteOne({ _id: req.params.id });
     if (r.deletedCount === 0) {
       return res.status(404).json({ error: "Media not found" });
