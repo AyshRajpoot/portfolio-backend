@@ -10,6 +10,10 @@ import { DEFAULT_CV } from "./cv-defaults.js";
 import { hashPassword } from "../services/auth.service.js";
 import { decryptSecret, encryptSecret } from "../services/secret.service.js";
 
+let publicPayloadCache = null;
+let publicPayloadCacheAt = 0;
+const PUBLIC_CACHE_MS = 5000;
+
 function safeParse(val, fallback) {
   if (val === undefined || val === null) return fallback;
   return val;
@@ -151,6 +155,9 @@ export async function ensureSeed() {
 
 /** Full public site payload — portfolio + admin dono use karte hain. */
 export async function getSitePayload() {
+  if (publicPayloadCache && Date.now() - publicPayloadCacheAt < PUBLIC_CACHE_MS) {
+    return publicPayloadCache;
+  }
   await ensureSeed();
 
   const [cfgRow, projectRows, skillRows] = await Promise.all([
@@ -187,13 +194,20 @@ export async function getSitePayload() {
     order: s.order ?? 0,
   }));
 
-  return {
+  publicPayloadCache = {
     config,
     adminTheme: cfgRow?.adminTheme ?? DEFAULT_ADMIN_THEME,
     projects,
     skills,
     updatedAt: cfgRow?.updatedAt ? new Date(cfgRow.updatedAt).toISOString() : new Date(0).toISOString(),
   };
+  publicPayloadCacheAt = Date.now();
+  return publicPayloadCache;
+}
+
+export function clearSitePayloadCache() {
+  publicPayloadCache = null;
+  publicPayloadCacheAt = 0;
 }
 
 /** SMTP config — DB se, env fallback ke saath. */

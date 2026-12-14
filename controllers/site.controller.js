@@ -1,5 +1,5 @@
 import { SiteConfigModel } from "../models/site-config.model.js";
-import { ensureSeed, getSitePayload } from "../seed/index.js";
+import { ensureSeed, getSitePayload, clearSitePayloadCache } from "../seed/index.js";
 import { DEFAULT_SITE } from "../seed/defaults.js";
 import { validateSiteSection } from "../services/validation.service.js";
 import { env } from "../config/env.js";
@@ -48,6 +48,7 @@ export async function updateConfig(req, res) {
     cfg.data = current;
     cfg.markModified("data");
     await cfg.save();
+    clearSitePayloadCache();
 
     res.json({ ok: true });
   } catch {
@@ -82,6 +83,7 @@ export async function autoFillSeo(req, res) {
     cfg.data = { ...data, seo };
     cfg.markModified("data");
     await cfg.save();
+    clearSitePayloadCache();
     return res.json({ ok: true, seo });
   } catch (error) {
     console.error("[api/admin/seo/auto-fill] failed:", error.message);
