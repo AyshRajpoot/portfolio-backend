@@ -1,0 +1,186 @@
+import crypto from "node:crypto";
+import { connectDB } from "../config/db.js";
+import { AnalyticsVisitModel } from "../models/analytics-visit.model.js";
+
+const clean = (value, max) => String(value || "").trim().slice(0, max);
+const hashIp = (ip) => crypto.createHash("sha256").update(ip || "unknown").digest("hex");
+const geoCache = new Map();
+
+function normalizeIp(value) {
+  const ip = clean(value, 100);
+  return ip.startsWith("::ffff:") ? ip.slice(7) : ip;
+}
+
+function requestIp(req) {
+  const forwarded = String(
+    req.headers["cf-connecting-ip"]
+    || req.headers["true-client-ip"]
+    || req.headers["x-real-ip"]
+    || req.headers["x-forwarded-for"]
+    || ""
+  ).split(",")[0].trim();
+  return normalizeIp(forwarded || req.ip || req.socket?.remoteAddress || "");
+}
+
+function userAgentInfo(ua) {
+  const value = String(ua || "");
+  const device = /iPad|Tablet/i.test(value) ? "Tablet"
+    : /Mobile|Android|iPhone|iPod/i.test(value) ? "Mobile" : "Desktop";
+  const browser = /Edg\//i.test(value) ? "Edge"
+    : /OPR\//i.test(value) ? "Opera"
+      : /Chrome\//i.test(value) ? "Chrome"
+        : /Firefox\//i.test(value) ? "Firefox"
+          : /Safari\//i.test(value) && !/Chrome\//i.test(value) ? "Safari"
+            : /MSIE|Trident/i.test(value) ? "Internet Explorer" : "Other";
+  const os = /Windows/i.test(value) ? "Windows"
+    : /Mac OS X/i.test(value) ? "macOS"
+      : /Android/i.test(value) ? "Android"
+        : /iPhone|iPad|iPod/i.test(value) ? "iOS"
+          : /Linux/i.test(value) ? "Linux" : "Other";
+  return { device, browser, os };
+}
+
+function headerGeo(req) {
+  const header = (names) => names.map((name) => req.headers[name]).find(Boolean);
+  return {
+    country: clean(header(["cf-ipcountry", "x-vercel-ip-country", "x-country"]) || "", 100),
+    city: clean(header(["x-vercel-ip-city", "x-city"]) || "", 100),
+  };
+}
+
+function isLocalOrPrivate(ip) {
+  return !ip || ip === "::1" || ip === "127.0.0.1" || ip === "0.0.0.0"
+    || /^10\./.test(ip) || /^192\.168\./.test(ip) || /^172\.(1[6-9]|2\d|3[01])\./.test(ip)
+    || ip.startsWith("fc") || ip.startsWith("fd") || ip.startsWith("fe80:");
+}
+
+async function resolveGeo(req, ip) {
+  const fromHeaders = headerGeo(req);
+  if (fromHeaders.country || fromHeaders.city) {
+    return { country: fromHeaders.country || "Unknown", city: fromHeaders.city || "Unknown" };
+  }
+  if (isLocalOrPrivate(ip)) return { country: "Local network", city: "Localhost" };
+  const cached = geoCache.get(ip);
+  if (cached && cached.expires > Date.now()) return cached.value;
+  try {
+    const response = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`, {
+      signal: AbortSignal.timeout(2500),
+    });
+    const result = await response.json();
+    const value = result?.success === false
+      ? { country: "Unknown", city: "Unknown" }
+      : { country: clean(result?.country || "Unknown", 100), city: clean(result?.city || "Unknown", 100) };
+    geoCache.set(ip, { value, expires: Date.now() + 60 * 60 * 1000 });
+    return value;
+  } catch {
+    return { country: "Unknown", city: "Unknown" };
+  }
+}
+
+function pageData(body) {
+  return {
+    path: clean(body.path || "/", 300) || "/",
+    title: clean(body.title, 200),
+  };
+}
+
+export async function track(req, res) {
+  try {
+    await connectDB();
+    const sessionId = clean(req.body?.sessionId, 100);
+    if (!sessionId) return res.status(400).json({ error: "sessionId is required" });
+    const now = new Date();
+    const page = pageData(req.body || {});
+    const ua = clean(req.headers["user-agent"], 1000);
+    const info = userAgentInfo(ua);
+    const ip = requestIp(req);
+    const location = await resolveGeo(req, ip);
+    const duration = Math.min(86400, Math.max(0, Number(req.body?.durationSeconds) || 0));
+    let visit = await AnalyticsVisitModel.findOne({ sessionId });
+    if (!visit) {
+      visit = new AnalyticsVisitModel({
+        sessionId,
+        visitorId: clean(req.body?.visitorId, 100),
+        ip,
+        ipHash: hashIp(ip),
+        ...location,
+        userAgent: ua,
+        ...info,
+        referrer: clean(req.body?.referrer, 500),
+        firstSeenAt: now,
+        lastSeenAt: now,
+        pageViews: [{ ...page, startedAt: now, lastSeenAt: now, durationSeconds: duration }],
+      });
+    } else {
+      visit.lastSeenAt = now;
+      if (location.country !== "Unknown") visit.country = location.country;
+      if (location.city !== "Unknown") visit.city = location.city;
+      const current = visit.pageViews.find((item) => item.path === page.path);
+      if (current) {
+        current.lastSeenAt = now;
+        current.durationSeconds = Math.min(86400, Math.max(current.durationSeconds || 0, duration));
+      } else {
+        visit.pageViews.push({ ...page, startedAt: now, lastSeenAt: now, durationSeconds: duration });
+      }
+    }
+    await visit.save();
+    return res.status(204).end();
+  } catch (error) {
+    console.error("[analytics] track failed:", error.message);
+    return res.status(204).end();
+  }
+}
+
+function serialize(visit) {
+  const data = visit.toObject();
+  data.id = String(data._id);
+  delete data._id;
+  delete data.__v;
+  delete data.ipHash;
+  return data;
+}
+
+export async function listVisits(req, res) {
+  await connectDB();
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
+  const filter = {};
+  if (req.query.country) filter.country = clean(req.query.country, 100);
+  if (req.query.device) filter.device = clean(req.query.device, 80);
+  if (req.query.from || req.query.to) {
+    filter.firstSeenAt = {};
+    if (req.query.from) filter.firstSeenAt.$gte = new Date(`${clean(req.query.from, 20)}T00:00:00.000Z`);
+    if (req.query.to) filter.firstSeenAt.$lte = new Date(`${clean(req.query.to, 20)}T23:59:59.999Z`);
+  }
+  const visits = await AnalyticsVisitModel.find(filter).sort({ lastSeenAt: -1 }).limit(limit).lean();
+  res.json(visits.map((visit) => {
+    const pages = visit.pageViews || [];
+    return {
+      id: String(visit._id), sessionId: visit.sessionId, ip: visit.ip,
+      country: visit.country, city: visit.city, device: visit.device,
+      browser: visit.browser, os: visit.os, referrer: visit.referrer,
+      firstSeenAt: visit.firstSeenAt, lastSeenAt: visit.lastSeenAt,
+      pages: pages.length,
+      durationSeconds: pages.reduce((sum, page) => sum + (page.durationSeconds || 0), 0),
+    };
+  }));
+}
+
+export async function deleteVisit(req, res) {
+  await connectDB();
+  const result = await AnalyticsVisitModel.deleteOne({ _id: req.params.id });
+  if (!result.deletedCount) return res.status(404).json({ error: "Visit not found" });
+  return res.json({ ok: true });
+}
+
+export async function deleteAllVisits(_req, res) {
+  await connectDB();
+  const result = await AnalyticsVisitModel.deleteMany({});
+  return res.json({ ok: true, deleted: result.deletedCount || 0 });
+}
+
+export async function visitDetail(req, res) {
+  await connectDB();
+  const visit = await AnalyticsVisitModel.findById(req.params.id);
+  if (!visit) return res.status(404).json({ error: "Visit not found" });
+  return res.json(serialize(visit));
+}

@@ -15,6 +15,9 @@ const AdminUserSchema = new Schema(
       default: "",
     },
     password: { type: String, required: [true, "Admin password is required"] }, // scrypt (legacy sha256 supported)
+    twoFactorEnabled: { type: Boolean, default: false },
+    twoFactorSecret: { type: String, default: "" },
+    twoFactorPendingSecret: { type: String, default: "" },
   },
   { timestamps: true }
 );

@@ -94,6 +94,39 @@ export async function ensureSeed() {
     );
   }
 
+  // Fill SEO metadata from the current portfolio once, while preserving any
+  // custom SEO values the admin has already entered.
+  const seo = cfg.data?.seo ?? {};
+  const hero = cfg.data?.hero ?? {};
+  const roles = Array.isArray(hero.roles) ? hero.roles.filter(Boolean) : [];
+  const currentTitle = String(seo.title || "");
+  const currentDescription = String(seo.description || "");
+  const generatedCanonical = /^https?:\/\//i.test(env.frontendUrl) && !/localhost|127\.0\.0\.1/i.test(env.frontendUrl)
+    ? env.frontendUrl.replace(/\/+$/, "") : "";
+  const shouldGenerateDefault = currentTitle === DEFAULT_SITE.seo.title
+    || currentDescription === DEFAULT_SITE.seo.description
+    || !currentTitle || !currentDescription;
+  const generatedTitle = `${String(hero.name || "Ayesha").trim()} — ${String(roles[0] || "MERN Stack Developer").trim()}`.slice(0, 70);
+  const projectsTotal = shouldGenerateDefault ? await ProjectModel.countDocuments() : 0;
+  const generatedDescription = `${String(hero.description || `${String(hero.name || "Ayesha").trim()} — ${String(roles[0] || "MERN Stack Developer").trim()} portfolio.`).trim()}${projectsTotal ? ` Explore ${projectsTotal} featured projects.` : ""}`.slice(0, 160);
+  const desiredSeo = {
+    ...seo,
+    ...(shouldGenerateDefault ? { title: generatedTitle, description: generatedDescription } : {}),
+    ogImage: seo.ogImage || String(hero.photoUrl || ""),
+    canonicalUrl: seo.canonicalUrl || generatedCanonical,
+    robots: seo.robots || "index,follow",
+  };
+  const needsSeoUpdate = ["title", "description", "ogImage", "canonicalUrl", "robots"]
+    .some((key) => String(seo[key] || "") !== String(desiredSeo[key] || ""));
+  if (needsSeoUpdate) {
+    cfg.data = {
+      ...cfg.data,
+      seo: desiredSeo,
+    };
+    cfg.markModified("data");
+    await cfg.save();
+  }
+
   // skills
   const skillCount = await SkillCategoryModel.countDocuments();
   if (skillCount === 0) {

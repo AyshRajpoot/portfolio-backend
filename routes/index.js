@@ -7,6 +7,8 @@ import mediaRoutes from "./media.routes.js";
 import contactRoutes from "./contact.routes.js";
 import cvRoutes from "./cv.routes.js";
 import settingsRoutes from "./settings.routes.js";
+import analyticsRoutes from "./analytics.routes.js";
+import backupRoutes from "./backup.routes.js";
 
 // ─── API routes — sab /api ke neeche mount hote hain ───
 
@@ -30,5 +32,7 @@ router.use(mediaRoutes);
 router.use(contactRoutes);
 router.use(cvRoutes);
 router.use(settingsRoutes);
+router.use(analyticsRoutes);
+router.use(backupRoutes);
 
 export default router;

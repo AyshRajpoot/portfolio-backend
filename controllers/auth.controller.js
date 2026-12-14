@@ -15,8 +15,12 @@ import {
   requestUserAgent,
   upgradePasswordHash,
 } from "../services/auth.service.js";
+import crypto from "node:crypto";
 import { AdminAuditLogModel } from "../models/admin-audit-log.model.js";
 import { AdminLoginThrottleModel } from "../models/admin-login-throttle.model.js";
+import { AdminLoginChallengeModel } from "../models/admin-login-challenge.model.js";
+import { decryptSecret, encryptSecret } from "../services/secret.service.js";
+import { generateSecret, otpauthUrl, verifyTotp } from "../services/totp.service.js";
 
 // ─── Auth controller — token sessions, login throttling, audit trail ───
 
@@ -114,6 +118,17 @@ export async function login(req, res) {
     await upgradePasswordHash(password);
 
     const user = await getAdminUser();
+    if (user.twoFactorEnabled && user.twoFactorSecret) {
+      const challengeToken = crypto.randomBytes(32).toString("base64url");
+      await AdminLoginChallengeModel.create({
+        tokenHash: crypto.createHash("sha256").update(challengeToken).digest("hex"),
+        adminId: String(user._id),
+        ip: throttle.ip,
+        expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+      });
+      await audit("login.2fa_required", req);
+      return res.json({ ok: true, twoFactorRequired: true, challengeToken });
+    }
     const session = await createSession(req, String(user._id));
     setSessionCookie(req, res, session.token, session.expiresAt);
     await audit("login.success", req);
@@ -127,6 +142,37 @@ export async function login(req, res) {
   } catch (e) {
     console.error("[auth] login failed:", e instanceof Error ? e.message : e);
     res.status(500).json({ error: "Login failed" });
+  }
+}
+
+export async function verifyTwoFactor(req, res) {
+  try {
+    const challengeToken = String(req.body?.challengeToken || "");
+    const code = String(req.body?.code || "");
+    if (!challengeToken || !/^\d{6}$/.test(code)) {
+      return res.status(400).json({ error: "A valid authenticator code is required" });
+    }
+    const tokenHash = crypto.createHash("sha256").update(challengeToken).digest("hex");
+    const challenge = await AdminLoginChallengeModel.findOne({ tokenHash, expiresAt: { $gt: new Date() } });
+    if (!challenge) return res.status(401).json({ error: "Login challenge expired. Please sign in again." });
+    if (challenge.attempts >= 5) {
+      await challenge.deleteOne();
+      return res.status(429).json({ error: "Too many verification attempts. Please sign in again." });
+    }
+    challenge.attempts += 1;
+    const user = await getAdminUser();
+    const secret = decryptSecret(user.twoFactorSecret);
+    if (!secret || !verifyTotp(secret, code)) {
+      await challenge.save();
+      return res.status(401).json({ error: "Incorrect authenticator code" });
+    }
+    await challenge.deleteOne();
+    const session = await createSession(req, String(user._id));
+    setSessionCookie(req, res, session.token, session.expiresAt);
+    await audit("login.2fa_success", req);
+    return res.json({ ok: true, token: session.token, expiresAt: session.expiresAt.toISOString(), admin: { username: user.username, email: user.email } });
+  } catch {
+    return res.status(500).json({ error: "Two-factor verification failed" });
   }
 }
 
@@ -196,6 +242,51 @@ export async function changePassword(req, res) {
   } catch {
     res.status(500).json({ error: "Invalid request" });
   }
+}
+
+export async function twoFactorStatus(_req, res) {
+  const user = await getAdminUser();
+  res.json({ enabled: !!user.twoFactorEnabled });
+}
+
+export async function setupTwoFactor(req, res) {
+  const { password } = req.body ?? {};
+  if (!password || !(await verifyPassword(password))) {
+    return res.status(401).json({ error: "Current password is incorrect" });
+  }
+  const user = await getAdminUser();
+  const secret = generateSecret();
+  user.twoFactorPendingSecret = encryptSecret(secret);
+  await user.save();
+  return res.json({ secret, otpauth: otpauthUrl(secret, user.email) });
+}
+
+export async function enableTwoFactor(req, res) {
+  const user = await getAdminUser();
+  const secret = decryptSecret(user.twoFactorPendingSecret);
+  if (!secret || !verifyTotp(secret, String(req.body?.code || ""))) {
+    return res.status(400).json({ error: "Invalid code. Check your authenticator and try again." });
+  }
+  user.twoFactorSecret = user.twoFactorPendingSecret;
+  user.twoFactorPendingSecret = "";
+  user.twoFactorEnabled = true;
+  await user.save();
+  await audit("2fa.enabled", req);
+  res.json({ ok: true, enabled: true });
+}
+
+export async function disableTwoFactor(req, res) {
+  const { password, code } = req.body ?? {};
+  if (!password || !(await verifyPassword(password)) || !verifyTotp(decryptSecret((await getAdminUser()).twoFactorSecret), code)) {
+    return res.status(401).json({ error: "Password or authenticator code is incorrect" });
+  }
+  const user = await getAdminUser();
+  user.twoFactorEnabled = false;
+  user.twoFactorSecret = "";
+  user.twoFactorPendingSecret = "";
+  await user.save();
+  await audit("2fa.disabled", req);
+  res.json({ ok: true, enabled: false });
 }
 
 export { SESSION_COOKIE };

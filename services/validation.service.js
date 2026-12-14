@@ -91,6 +91,8 @@ export function validateSiteSection(key, value) {
     return firstError([
       value && requireString(value.title, "SEO title"),
       value && requireString(value.description, "SEO description"),
+      value?.robots && !["index,follow", "noindex,nofollow", "index,nofollow", "noindex,follow"].includes(String(value.robots))
+        ? "SEO robots value is invalid" : null,
     ]);
   }
   if (key === "navbar") {

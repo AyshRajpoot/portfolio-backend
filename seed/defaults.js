@@ -11,6 +11,9 @@ export const DEFAULT_SITE = {
   seo: {
     title: "Ayesha — MERN Stack Developer",
     description: "MERN Stack Developer portfolio — scalable APIs, AI-powered platforms & e-commerce systems.",
+    ogImage: "",
+    canonicalUrl: "",
+    robots: "index,follow",
   },
   theme: {
     acc: "#4d9fff",
