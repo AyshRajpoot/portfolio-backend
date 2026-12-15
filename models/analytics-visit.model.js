@@ -20,6 +20,7 @@ const analyticsVisitSchema = new mongoose.Schema({
   browser: { type: String, default: "Unknown", maxlength: 100 },
   os: { type: String, default: "Unknown", maxlength: 100 },
   referrer: { type: String, default: "", maxlength: 500 },
+  sections: { type: [String], default: [] },
   firstSeenAt: { type: Date, default: Date.now, index: true },
   lastSeenAt: { type: Date, default: Date.now, index: true },
   pageViews: { type: [pageViewSchema], default: [] },

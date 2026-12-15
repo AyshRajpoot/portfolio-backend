@@ -84,6 +84,11 @@ function pageData(body) {
   };
 }
 
+function sectionList(body) {
+  if (!Array.isArray(body?.sections)) return [];
+  return [...new Set(body.sections.map((value) => clean(value, 40)).filter(Boolean))].slice(0, 20);
+}
+
 export async function track(req, res) {
   try {
     await connectDB();
@@ -96,6 +101,7 @@ export async function track(req, res) {
     const ip = requestIp(req);
     const location = await resolveGeo(req, ip);
     const duration = Math.min(86400, Math.max(0, Number(req.body?.durationSeconds) || 0));
+    const sections = sectionList(req.body);
     let visit = await AnalyticsVisitModel.findOne({ sessionId });
     if (!visit) {
       visit = new AnalyticsVisitModel({
@@ -107,12 +113,16 @@ export async function track(req, res) {
         userAgent: ua,
         ...info,
         referrer: clean(req.body?.referrer, 500),
+        sections,
         firstSeenAt: now,
         lastSeenAt: now,
         pageViews: [{ ...page, startedAt: now, lastSeenAt: now, durationSeconds: duration }],
       });
     } else {
       visit.lastSeenAt = now;
+      for (const section of sections) {
+        if (!visit.sections.includes(section)) visit.sections.push(section);
+      }
       if (location.country !== "Unknown") visit.country = location.country;
       if (location.city !== "Unknown") visit.city = location.city;
       const current = visit.pageViews.find((item) => item.path === page.path);
@@ -183,6 +193,7 @@ export async function listVisits(req, res) {
         firstSeenAt: visit.firstSeenAt, lastSeenAt: visit.lastSeenAt,
         pages: pages.length,
         paths: pages.map((page) => page.path).slice(0, 6),
+        sections: visit.sections || [],
         durationSeconds: pages.reduce((sum, page) => sum + (page.durationSeconds || 0), 0),
       };
     }),
