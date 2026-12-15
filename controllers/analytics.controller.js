@@ -182,6 +182,7 @@ export async function listVisits(req, res) {
         browser: visit.browser, os: visit.os, referrer: visit.referrer,
         firstSeenAt: visit.firstSeenAt, lastSeenAt: visit.lastSeenAt,
         pages: pages.length,
+        paths: pages.map((page) => page.path).slice(0, 6),
         durationSeconds: pages.reduce((sum, page) => sum + (page.durationSeconds || 0), 0),
       };
     }),
