@@ -142,7 +142,8 @@ function serialize(visit) {
 
 export async function listVisits(req, res) {
   await connectDB();
-  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
+  const pageSize = Math.min(50, Math.max(1, Number(req.query.pageSize) || 10));
+  const page = Math.max(1, Number(req.query.page) || 1);
   const filter = {};
   if (req.query.country) filter.country = clean(req.query.country, 100);
   if (req.query.device) filter.device = clean(req.query.device, 80);
@@ -151,18 +152,49 @@ export async function listVisits(req, res) {
     if (req.query.from) filter.firstSeenAt.$gte = new Date(`${clean(req.query.from, 20)}T00:00:00.000Z`);
     if (req.query.to) filter.firstSeenAt.$lte = new Date(`${clean(req.query.to, 20)}T23:59:59.999Z`);
   }
-  const visits = await AnalyticsVisitModel.find(filter).sort({ lastSeenAt: -1 }).limit(limit).lean();
-  res.json(visits.map((visit) => {
-    const pages = visit.pageViews || [];
-    return {
-      id: String(visit._id), sessionId: visit.sessionId, ip: visit.ip,
-      country: visit.country, city: visit.city, device: visit.device,
-      browser: visit.browser, os: visit.os, referrer: visit.referrer,
-      firstSeenAt: visit.firstSeenAt, lastSeenAt: visit.lastSeenAt,
-      pages: pages.length,
-      durationSeconds: pages.reduce((sum, page) => sum + (page.durationSeconds || 0), 0),
-    };
-  }));
+  const [total, visits, summaryRows, countryList] = await Promise.all([
+    AnalyticsVisitModel.countDocuments(filter),
+    AnalyticsVisitModel.find(filter)
+      .sort({ lastSeenAt: -1 })
+      .skip((page - 1) * pageSize)
+      .limit(pageSize)
+      .lean(),
+    AnalyticsVisitModel.aggregate([
+      { $match: filter },
+      {
+        $group: {
+          _id: null,
+          countries: { $addToSet: "$country" },
+          pages: { $sum: { $size: { $ifNull: ["$pageViews", []] } } },
+          time: { $sum: { $sum: { $ifNull: ["$pageViews.durationSeconds", []] } } },
+        },
+      },
+    ]),
+    AnalyticsVisitModel.distinct("country"),
+  ]);
+  const summary = summaryRows[0] || { countries: [], pages: 0, time: 0 };
+  res.json({
+    items: visits.map((visit) => {
+      const pages = visit.pageViews || [];
+      return {
+        id: String(visit._id), sessionId: visit.sessionId, ip: visit.ip,
+        country: visit.country, city: visit.city, device: visit.device,
+        browser: visit.browser, os: visit.os, referrer: visit.referrer,
+        firstSeenAt: visit.firstSeenAt, lastSeenAt: visit.lastSeenAt,
+        pages: pages.length,
+        durationSeconds: pages.reduce((sum, page) => sum + (page.durationSeconds || 0), 0),
+      };
+    }),
+    total,
+    page,
+    pageSize,
+    countries: countryList.filter((value) => value && value !== "Unknown").sort(),
+    summary: {
+      countries: (summary.countries || []).filter((value) => value && value !== "Unknown").length,
+      pages: summary.pages || 0,
+      time: Math.round(summary.time || 0),
+    },
+  });
 }
 
 export async function deleteVisit(req, res) {
