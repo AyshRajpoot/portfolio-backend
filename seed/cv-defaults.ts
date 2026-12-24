@@ -4,7 +4,7 @@ import type { CvData } from "@/lib/types";
 
 export const DEFAULT_CV: CvData = {
   name: "AYESHA",
-  role: "Software Engineer",
+  role: "Full Stack Developer",
   objective:
     "Motivated MERN stack backend developer with hands-on experience in building AI-based health and multi-domain platforms like Luna, CAB, Petronas and UFund, seeking a role to contribute in scalable backend systems, API development, authentication, JWT cookies, integrations with third-party services like Terra and ElevenLabs, and cloud-based media handling using Cloudinary — while further enhancing skills in full-stack and AI-driven applications.",
   contact: {
@@ -25,17 +25,17 @@ export const DEFAULT_CV: CvData = {
   experience: [
     {
       company: "Growmify",
-      period: "14 September 2025 – 31 December 2026",
-      role: "Backend Developer",
-      description:
-        "Building MERN backends for multiple live projects including Luna (AI health platform), Petronas MBR-2026, CAB and UFund. Integrated Terra wearable API and ElevenLabs voice AI for chat & call features, implemented JWT authentication, authorization cookies, email notifications and Cloudinary media handling. Also worked on template-based email systems.",
-    },
-    {
-      company: "Growmify",
       period: "8 January 2025 – 12 September 2025",
       role: "Frontend Developer",
       description:
         "Gained hands-on frontend development experience — built project UIs using HTML, CSS, JavaScript, Bootstrap and Tailwind CSS.",
+    },
+    {
+      company: "Growmify",
+      period: "14 September 2025 – 31 December 2026",
+      role: "Backend Developer",
+      description:
+        "Building MERN backends for multiple live projects including Luna (AI health platform), Petronas MBR-2026, CAB and UFund. Integrated Terra wearable API and ElevenLabs voice AI for chat & call features, implemented JWT authentication, authorization cookies, email notifications and Cloudinary media handling. Also worked on template-based email systems.",
     },
   ],
   projects: [
