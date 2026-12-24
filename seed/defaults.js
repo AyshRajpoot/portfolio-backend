@@ -24,11 +24,12 @@ export const DEFAULT_SITE = {
     card2: "#172f49",
     txt: "#eef4fb",
     mut: "#9fb2c8",
-    fontHeading: "Sora",
-    fontBody: "Inter",
+    fontHeading: "Outfit",
+    fontBody: "Plus Jakarta Sans",
     cursor: false,
     animations: true,
     faviconColor: "#4d9fff",
+    sectionSpacing: 100,
   },
   navbar: {
     logoText: "Ayesha",
@@ -128,6 +129,7 @@ export const DEFAULT_SITE = {
       { icon: "fa-solid fa-envelope", label: "Email", value: "ms.ayshrajpoot@gmail.com", href: "mailto:ms.ayshrajpoot@gmail.com" },
       { icon: "fa-brands fa-linkedin-in", label: "LinkedIn", value: "ayesha-arfan", href: "https://www.linkedin.com/in/ayesha-arfan-028764397" },
       { icon: "fa-solid fa-phone", label: "Phone", value: "0302 4875760", href: "tel:03024875760" },
+      { icon: "fa-brands fa-whatsapp", label: "WhatsApp", value: "0302 4875760", href: "https://wa.me/923024875760?text=Hi%20Ayesha!%20I%20came%20across%20your%20portfolio%20and%20would%20love%20to%20connect." },
       { icon: "fa-solid fa-location-dot", label: "Location", value: "Gujranwala, Pakistan", href: "" },
     ],
     ctaTitle: "Let's Build Something Amazing Together",
@@ -140,6 +142,7 @@ export const DEFAULT_SITE = {
   footer: {
     socials: [
       { icon: "fa-brands fa-linkedin-in", href: "https://www.linkedin.com/in/ayesha-arfan-028764397" },
+      { icon: "fa-brands fa-whatsapp", href: "https://wa.me/923024875760" },
       { icon: "fa-solid fa-envelope", href: "mailto:ms.ayshrajpoot@gmail.com" },
     ],
     text: "© {year} Ayesha — MERN Stack Developer. All rights reserved.",
@@ -159,15 +162,18 @@ export const DEFAULT_PROJECTS = [
     title: "Petronas — Malaysia Bid Round (MBR 2026)",
     subtitle: "",
     description:
-      "**PETRONAS MBR 2026** bidding platform with interactive maps and live APIs.",
+      "**PETRONAS Malaysia Bid Round (MBR 2026)** is an exploration and bidding platform with interactive 3D island maps, exploration blocks, opportunities, media galleries and PETRONAS myPROdata AI features. The Node.js and Express backend delivers REST APIs backed by MongoDB, Cloudinary powers image and video delivery, and automated email notifications keep interested companies informed about bidding updates and enquiries.",
     links: [
-      { label: "Visit Live Website", href: "https://malaysiabidround.com/", icon: "fa-solid fa-arrow-up-right-from-square" },
+      { label: "Visit Live Website", href: "https://malaysiabidround.com/", icon: "fa-solid fa-globe" },
+      { label: "Bid Portal Login", href: "https://malaysiabidround.com/login", icon: "fa-solid fa-right-to-bracket" },
     ],
     tags: [
       { icon: "fa-brands fa-node-js", label: "Node.js" },
-      { icon: "fa-solid fa-server", label: "Express" },
+      { icon: "fa-solid fa-server", label: "Express.js" },
       { icon: "fa-solid fa-leaf", label: "MongoDB" },
       { icon: "fa-solid fa-plug", label: "REST API" },
+      { icon: "fa-solid fa-cloud", label: "Cloudinary" },
+      { icon: "fa-solid fa-envelope", label: "Email Config" },
     ],
     images: [
       { url: `${CLOUD}/v1790231491/Screenshot_132.png`, caption: "Home — Interactive 3D Island Map" },
@@ -186,14 +192,19 @@ export const DEFAULT_PROJECTS = [
     title: "CAB — Marketing Website",
     subtitle: "",
     description:
-      "Marketing site for custom buttons and trade show giveaways.",
+      "**Create A Button** marketing website showcases custom QR buttons and trade-show giveaways with a responsive, conversion-focused layout. It is powered by a Node.js and Express backend with REST APIs and MongoDB, Stripe-ready checkout flows, and email notifications that deliver enquiries and order details straight to the team.",
     links: [
       { label: "Visit Official Website", href: "https://createabutton.com/", icon: "fa-solid fa-globe" },
     ],
     tags: [
-      { icon: "fa-solid fa-globe", label: "Responsive UI" },
-      { icon: "fa-solid fa-bullhorn", label: "Marketing" },
+      { icon: "fa-brands fa-node-js", label: "Node.js" },
+      { icon: "fa-solid fa-server", label: "Express.js" },
+      { icon: "fa-solid fa-leaf", label: "MongoDB" },
+      { icon: "fa-solid fa-plug", label: "REST API" },
+      { icon: "fa-brands fa-stripe-s", label: "Stripe" },
+      { icon: "fa-solid fa-envelope", label: "Email Config" },
       { icon: "fa-solid fa-cart-shopping", label: "E-Commerce" },
+      { icon: "fa-solid fa-mobile-screen-button", label: "Responsive UI" },
     ],
     images: [
       { url: `${CLOUD}/v1790231367/Screenshot_140.png`, caption: "Official Website — Home Page" },
@@ -203,21 +214,25 @@ export const DEFAULT_PROJECTS = [
     ],
   },
   {
-    divider: "Create A Button — User Panel · Design Studio",
-    badge: "User Panel · Design Studio",
+    divider: "Create A Button — Design Studio",
+    badge: "Design Studio",
     badgeIcon: "fa-solid fa-palette",
     icon: "fa-solid fa-palette",
     title: "CAB — Interactive Design Studio",
     subtitle: "",
     description:
-      "Design custom QR buttons with live preview and checkout.",
+      "**CAB Interactive Design Studio** lets customers design custom QR buttons in real time with live previews, templates and flexible styling options. The Node.js and Express backend exposes REST APIs backed by MongoDB, saves uploaded artwork in Cloudinary, generates QR codes, and handles Stripe checkout with automated email confirmations for every order.",
     links: [
-      { label: "Live Design Studio", href: "https://app.createabutton.com/", icon: "fa-solid fa-palette" },
+      { label: "Open Design Studio", href: "https://app.createabutton.com/", icon: "fa-solid fa-palette" },
     ],
     tags: [
       { icon: "fa-brands fa-node-js", label: "Node.js" },
-      { icon: "fa-solid fa-cloud", label: "Cloudinary" },
+      { icon: "fa-solid fa-server", label: "Express.js" },
+      { icon: "fa-solid fa-leaf", label: "MongoDB" },
+      { icon: "fa-solid fa-plug", label: "REST API" },
       { icon: "fa-brands fa-stripe-s", label: "Stripe" },
+      { icon: "fa-solid fa-cloud", label: "Cloudinary" },
+      { icon: "fa-solid fa-envelope", label: "Email Config" },
       { icon: "fa-solid fa-qrcode", label: "QR Engine" },
     ],
     images: [
@@ -235,13 +250,17 @@ export const DEFAULT_PROJECTS = [
     title: "CAB — Admin Dashboard",
     subtitle: "",
     description:
-      "Admin dashboard for orders, leads, templates and analytics.",
+      "**CAB Admin Dashboard** gives the Create A Button team a secure workspace to manage orders, leads, templates, categories and products. Built with Node.js and Express REST APIs on MongoDB with JWT authentication, it integrates Stripe payment records and automated email notifications, with analytics and organized workflows to keep operations efficient.",
     links: [
-      { label: "Live Admin Panel", href: "https://admin.createabutton.com/en/dashboard", icon: "fa-solid fa-gauge-high" },
+      { label: "Open Admin Panel", href: "https://admin.createabutton.com/en/dashboard", icon: "fa-solid fa-gauge-high" },
     ],
     tags: [
       { icon: "fa-brands fa-node-js", label: "Node.js" },
+      { icon: "fa-solid fa-server", label: "Express.js" },
       { icon: "fa-solid fa-leaf", label: "MongoDB" },
+      { icon: "fa-solid fa-plug", label: "REST API" },
+      { icon: "fa-brands fa-stripe-s", label: "Stripe" },
+      { icon: "fa-solid fa-envelope", label: "Email Config" },
       { icon: "fa-solid fa-key", label: "JWT Auth" },
       { icon: "fa-solid fa-chart-line", label: "Analytics" },
     ],
@@ -259,13 +278,19 @@ export const DEFAULT_PROJECTS = [
     title: "Luna — Admin Dashboard",
     subtitle: "",
     description:
-      "Dashboard for health data, devices and voice AI sessions.",
+      "**Luna Admin Dashboard** is a Next.js and Node.js/Express admin panel for a health platform, connected through REST APIs to MongoDB. It manages patients, wearable devices, health data, AI chatbot conversations and AI calling agents powered by ElevenLabs and Terra API, with JWT authentication and analytics that turn wearable signals into clear operational insight.",
     links: [],
     tags: [
+      { icon: "fa-brands fa-react", label: "Next.js" },
       { icon: "fa-brands fa-node-js", label: "Node.js" },
+      { icon: "fa-solid fa-server", label: "Express.js" },
       { icon: "fa-solid fa-leaf", label: "MongoDB" },
+      { icon: "fa-solid fa-plug", label: "REST API" },
       { icon: "fa-solid fa-key", label: "JWT Auth" },
-      { icon: "fa-solid fa-chart-line", label: "Analytics" },
+      { icon: "fa-solid fa-robot", label: "AI Chatbot" },
+      { icon: "fa-solid fa-headset", label: "AI Calling Agents" },
+      { icon: "fa-solid fa-microphone-lines", label: "ElevenLabs" },
+      { icon: "fa-solid fa-heart-pulse", label: "Terra API" },
     ],
     images: [],
   },
@@ -277,29 +302,42 @@ export const DEFAULT_PROJECTS = [
     title: "Luna — Mobile Application",
     subtitle: "",
     description:
-      "Health tracking app with wearable data and voice AI chat.",
+      "**Luna Mobile Application** connects Terra wearable data with an AI health assistant, bringing activity, sleep and recovery insights into one voice-first experience. It talks to a Node.js and Express REST API backed by MongoDB, syncs wearables through Terra API, and powers natural AI calling agents and AI chatbot conversations with ElevenLabs voice technology.",
     links: [],
     tags: [
       { icon: "fa-solid fa-heart-pulse", label: "Terra API" },
       { icon: "fa-solid fa-microphone-lines", label: "ElevenLabs" },
-      { icon: "fa-solid fa-robot", label: "Voice AI" },
+      { icon: "fa-solid fa-headset", label: "AI Calling Agents" },
+      { icon: "fa-solid fa-robot", label: "AI Chatbot" },
+      { icon: "fa-solid fa-plug", label: "REST API" },
+      { icon: "fa-solid fa-leaf", label: "MongoDB" },
+      { icon: "fa-brands fa-node-js", label: "Node.js" },
+      { icon: "fa-solid fa-server", label: "Express.js" },
     ],
     images: [],
   },
   {
-    divider: "Zeolit — User Panel · Storefront",
-    badge: "User Panel · Storefront",
+    divider: "Zeolit — User Panel",
+    badge: "User Panel",
     badgeIcon: "fa-solid fa-store",
     icon: "fa-solid fa-store",
-    title: "Zeolit — User Panel · Storefront",
+    title: "Zeolit — User Panel",
     subtitle: "",
     description:
-      "Storefront with catalog, cart, Stripe checkout and orders.",
-    links: [],
+      "**Zeolit User Panel** is a complete e-commerce storefront built with Next.js and a Node.js/Express REST API. It covers product catalog browsing, category and price filters, product details, cart, wishlist, customer dashboard and order tracking, with Stripe checkout and automated email confirmations. Ingram Micro sync keeps inventory and pricing accurate, MongoDB stores products, orders and customers, while Cloudinary and Firebase power media delivery and real-time store updates.",
+    links: [
+      { label: "Visit Storefront", href: "https://zoelit-frontend.vercel.app/", icon: "fa-solid fa-store" },
+    ],
     tags: [
       { icon: "fa-brands fa-react", label: "Next.js" },
-      { icon: "fa-brands fa-stripe-s", label: "Stripe" },
+      { icon: "fa-brands fa-node-js", label: "Node.js" },
+      { icon: "fa-solid fa-server", label: "Express.js" },
+      { icon: "fa-solid fa-leaf", label: "MongoDB" },
       { icon: "fa-solid fa-truck-fast", label: "Ingram Micro" },
+      { icon: "fa-brands fa-stripe-s", label: "Stripe" },
+      { icon: "fa-solid fa-cloud", label: "Cloudinary" },
+      { icon: "fa-solid fa-fire", label: "Firebase" },
+      { icon: "fa-solid fa-envelope", label: "Email Config" },
     ],
     images: [
       { url: `${CLOUD}/v1793601702/Screenshot_583.png`, caption: "Storefront — Home Hero & Featured Products" },
@@ -329,12 +367,21 @@ export const DEFAULT_PROJECTS = [
     title: "Zeolit — Admin Dashboard",
     subtitle: "",
     description:
-      "Admin panel for orders, inventory sync and analytics.",
-    links: [],
+      "**Zeolit Admin Dashboard** is the Next.js operations panel behind the storefront, connected to a Node.js and Express REST API with MongoDB. Admins manage products, categories, orders, customers and Ingram Micro inventory sync, review Stripe payments and analytics, and update storefront content. Cloudinary handles image uploads, Firebase supports real-time state, and automated email configuration keeps customers and admins notified about order events.",
+    links: [
+      { label: "Open Admin Panel", href: "https://zoelit-frontend.vercel.app/admin", icon: "fa-solid fa-gauge-high" },
+    ],
     tags: [
+      { icon: "fa-brands fa-react", label: "Next.js" },
       { icon: "fa-brands fa-node-js", label: "Node.js" },
+      { icon: "fa-solid fa-server", label: "Express.js" },
+      { icon: "fa-solid fa-leaf", label: "MongoDB" },
+      { icon: "fa-solid fa-plug", label: "REST API" },
       { icon: "fa-solid fa-truck-fast", label: "Ingram Micro" },
       { icon: "fa-brands fa-stripe-s", label: "Stripe" },
+      { icon: "fa-solid fa-cloud", label: "Cloudinary" },
+      { icon: "fa-solid fa-fire", label: "Firebase" },
+      { icon: "fa-solid fa-envelope", label: "Email Config" },
       { icon: "fa-solid fa-chart-line", label: "Analytics" },
     ],
     images: [],
@@ -347,12 +394,13 @@ export const DEFAULT_PROJECTS = [
     title: "Gesture Control",
     subtitle: "",
     description:
-      "Real-time hand tracking to control volume with gestures.",
+      "**Gesture Control** is a real-time computer-vision app that tracks hand gestures with Python and OpenCV to control system volume without touching the keyboard. It combines live camera input with smooth AI-driven hand tracking and stores gesture history in MongoDB for a hands-free desktop experience.",
     links: [],
     tags: [
       { icon: "fa-brands fa-python", label: "Python" },
       { icon: "fa-solid fa-eye", label: "OpenCV" },
       { icon: "fa-solid fa-robot", label: "AI" },
+      { icon: "fa-solid fa-leaf", label: "MongoDB" },
     ],
     images: [
       { url: `${CLOUD}/v1791269404/gesture_2_volume_up.png`, caption: "Volume Up — Air Gesture Detection" },
@@ -366,55 +414,147 @@ export const DEFAULT_PROJECTS = [
 
 export const DEFAULT_SKILLS = [
   {
-    icon: "fa-solid fa-server",
-    title: "Backend Development",
-    tags: [
-      { icon: "fa-brands fa-node-js", label: "Node.js" },
-      { icon: "fa-solid fa-server", label: "Express.js" },
-      { icon: "fa-solid fa-cube", label: "NestJS" },
-      { icon: "fa-solid fa-plug", label: "REST APIs" },
-      { icon: "fa-solid fa-key", label: "JWT & Cookies" },
-      { icon: "fa-solid fa-envelope-open-text", label: "Email Systems" },
-    ],
+    "icon": "fa-solid fa-code",
+    "title": "Frontend",
+    "tags": [
+      {
+        "icon": "fa-brands fa-html5",
+        "label": "HTML"
+      },
+      {
+        "icon": "fa-brands fa-css3-alt",
+        "label": "CSS"
+      },
+      {
+        "icon": "fa-brands fa-js",
+        "label": "JavaScript"
+      },
+      {
+        "icon": "fa-brands fa-bootstrap",
+        "label": "Bootstrap"
+      },
+      {
+        "icon": "fa-solid fa-wind",
+        "label": "Tailwind"
+      },
+      {
+        "icon": "fa-brands fa-java",
+        "label": "Java"
+      }
+    ]
   },
   {
-    icon: "fa-solid fa-database",
-    title: "Databases",
-    tags: [
-      { icon: "fa-solid fa-leaf", label: "MongoDB" },
-      { icon: "fa-solid fa-database", label: "MySQL" },
-      { icon: "fa-solid fa-database", label: "PostgreSQL" },
-    ],
+    "icon": "fa-solid fa-server",
+    "title": "Backend",
+    "tags": [
+      {
+        "icon": "fa-brands fa-node-js",
+        "label": "Node.js"
+      },
+      {
+        "icon": "fa-solid fa-server",
+        "label": "Express.js"
+      },
+      {
+        "icon": "fa-solid fa-cube",
+        "label": "NestJS"
+      },
+      {
+        "icon": "fa-solid fa-plug",
+        "label": "REST APIs"
+      },
+      {
+        "icon": "fa-solid fa-key",
+        "label": "JWT & Cookies"
+      },
+      {
+        "icon": "fa-solid fa-envelope-open-text",
+        "label": "Email Systems"
+      },
+      {
+        "icon": "fa-solid fa-upload",
+        "label": "File Uploads"
+      },
+      {
+        "icon": "fa-solid fa-rotate",
+        "label": "Inventory Sync"
+      }
+    ]
   },
   {
-    icon: "fa-solid fa-robot",
-    title: "AI & Integrations",
-    tags: [
-      { icon: "fa-solid fa-microphone-lines", label: "ElevenLabs" },
-      { icon: "fa-solid fa-heart-pulse", label: "Terra API" },
-      { icon: "fa-solid fa-wand-magic-sparkles", label: "Prompt Engineering" },
-      { icon: "fa-solid fa-cloud", label: "Cloudinary" },
-    ],
+    "icon": "fa-solid fa-database",
+    "title": "Databases",
+    "tags": [
+      {
+        "icon": "fa-solid fa-leaf",
+        "label": "MongoDB"
+      },
+      {
+        "icon": "fa-solid fa-database",
+        "label": "MySQL"
+      },
+      {
+        "icon": "fa-solid fa-database",
+        "label": "PostgreSQL"
+      },
+      {
+        "icon": "fa-solid fa-database",
+        "label": "Prisma"
+      },
+      {
+        "icon": "fa-solid fa-fire",
+        "label": "Firebase"
+      }
+    ]
   },
   {
-    icon: "fa-solid fa-credit-card",
-    title: "Payments & DevOps",
-    tags: [
-      { icon: "fa-brands fa-stripe-s", label: "Stripe" },
-      { icon: "fa-brands fa-git-alt", label: "Git & GitHub" },
-      { icon: "fa-solid fa-truck-fast", label: "USPS API" },
-    ],
+    "icon": "fa-solid fa-robot",
+    "title": "AI & Integrations",
+    "tags": [
+      {
+        "icon": "fa-solid fa-microphone-lines",
+        "label": "ElevenLabs"
+      },
+      {
+        "icon": "fa-solid fa-heart-pulse",
+        "label": "Terra API"
+      },
+      {
+        "icon": "fa-solid fa-plug",
+        "label": "Ingram Micro"
+      },
+      {
+        "icon": "fa-solid fa-cloud",
+        "label": "Cloudinary"
+      }
+    ]
   },
   {
-    icon: "fa-solid fa-code",
-    title: "Frontend & CS",
-    tags: [
-      { icon: "fa-brands fa-html5", label: "HTML" },
-      { icon: "fa-brands fa-css3-alt", label: "CSS" },
-      { icon: "fa-brands fa-js", label: "JavaScript" },
-      { icon: "fa-brands fa-bootstrap", label: "Bootstrap" },
-      { icon: "fa-solid fa-wind", label: "Tailwind" },
-      { icon: "fa-brands fa-java", label: "Java" },
-    ],
+    "icon": "fa-solid fa-credit-card",
+    "title": "Payments & Shipping",
+    "tags": [
+      {
+        "icon": "fa-brands fa-stripe-s",
+        "label": "Stripe"
+      },
+      {
+        "icon": "fa-solid fa-truck-fast",
+        "label": "USPS API"
+      }
+    ]
   },
+  {
+    "title": "Version Control",
+    "icon": "fa-brands fa-git-alt",
+    "tags": [
+      {
+        "icon": "fa-brands fa-git-alt",
+        "label": "Git"
+      },
+      {
+        "icon": "fa-brands fa-github",
+        "label": "GitHub"
+      }
+    ]
+  }
 ];

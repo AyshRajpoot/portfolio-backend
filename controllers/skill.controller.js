@@ -1,5 +1,5 @@
 import { connectDB } from "../config/db.js";
-import { ensureSeed } from "../seed/index.js";
+import { ensureSeed, clearSitePayloadCache } from "../seed/index.js";
 import { SkillCategoryModel } from "../models/skill.model.js";
 import { validateSkill } from "../services/validation.service.js";
 
@@ -18,6 +18,7 @@ export async function createSkill(req, res) {
       tags: Array.isArray(body.tags) ? body.tags : [],
       order: (last?.order ?? -1) + 1,
     });
+    clearSitePayloadCache();
     res.json({ ok: true, id: String(created._id) });
   } catch {
     res.status(500).json({ error: "Skill create failed" });
@@ -39,6 +40,7 @@ export async function updateSkill(req, res) {
     if (Array.isArray(body.tags)) s.tags = body.tags;
 
     await s.save();
+    clearSitePayloadCache();
     res.json({ ok: true });
   } catch {
     res.status(500).json({ error: "Skill update failed" });
@@ -52,6 +54,7 @@ export async function deleteSkill(req, res) {
     if (r.deletedCount === 0) {
       return res.status(404).json({ error: "Skill category not found" });
     }
+    clearSitePayloadCache();
     res.json({ ok: true });
   } catch {
     res.status(500).json({ error: "Skill delete failed" });
@@ -65,6 +68,7 @@ export async function reorderSkills(req, res) {
     for (let i = 0; i < ids.length; i++) {
       await SkillCategoryModel.updateOne({ _id: ids[i] }, { $set: { order: i } });
     }
+    clearSitePayloadCache();
     res.json({ ok: true });
   } catch {
     res.status(500).json({ error: "Reorder failed" });

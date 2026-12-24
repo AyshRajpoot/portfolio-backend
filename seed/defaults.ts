@@ -345,55 +345,147 @@ export const DEFAULT_PROJECTS = [
 
 export const DEFAULT_SKILLS = [
   {
-    icon: "fa-solid fa-server",
-    title: "Backend Development",
-    tags: [
-      { icon: "fa-brands fa-node-js", label: "Node.js" },
-      { icon: "fa-solid fa-server", label: "Express.js" },
-      { icon: "fa-solid fa-cube", label: "NestJS" },
-      { icon: "fa-solid fa-plug", label: "REST APIs" },
-      { icon: "fa-solid fa-key", label: "JWT & Cookies" },
-      { icon: "fa-solid fa-envelope-open-text", label: "Email Systems" },
-    ],
+    "icon": "fa-solid fa-code",
+    "title": "Frontend",
+    "tags": [
+      {
+        "icon": "fa-brands fa-html5",
+        "label": "HTML"
+      },
+      {
+        "icon": "fa-brands fa-css3-alt",
+        "label": "CSS"
+      },
+      {
+        "icon": "fa-brands fa-js",
+        "label": "JavaScript"
+      },
+      {
+        "icon": "fa-brands fa-bootstrap",
+        "label": "Bootstrap"
+      },
+      {
+        "icon": "fa-solid fa-wind",
+        "label": "Tailwind"
+      },
+      {
+        "icon": "fa-brands fa-java",
+        "label": "Java"
+      }
+    ]
   },
   {
-    icon: "fa-solid fa-database",
-    title: "Databases",
-    tags: [
-      { icon: "fa-solid fa-leaf", label: "MongoDB" },
-      { icon: "fa-solid fa-database", label: "MySQL" },
-      { icon: "fa-solid fa-database", label: "PostgreSQL" },
-    ],
+    "icon": "fa-solid fa-server",
+    "title": "Backend",
+    "tags": [
+      {
+        "icon": "fa-brands fa-node-js",
+        "label": "Node.js"
+      },
+      {
+        "icon": "fa-solid fa-server",
+        "label": "Express.js"
+      },
+      {
+        "icon": "fa-solid fa-cube",
+        "label": "NestJS"
+      },
+      {
+        "icon": "fa-solid fa-plug",
+        "label": "REST APIs"
+      },
+      {
+        "icon": "fa-solid fa-key",
+        "label": "JWT & Cookies"
+      },
+      {
+        "icon": "fa-solid fa-envelope-open-text",
+        "label": "Email Systems"
+      },
+      {
+        "icon": "fa-solid fa-upload",
+        "label": "File Uploads"
+      },
+      {
+        "icon": "fa-solid fa-rotate",
+        "label": "Inventory Sync"
+      }
+    ]
   },
   {
-    icon: "fa-solid fa-robot",
-    title: "AI & Integrations",
-    tags: [
-      { icon: "fa-solid fa-microphone-lines", label: "ElevenLabs" },
-      { icon: "fa-solid fa-heart-pulse", label: "Terra API" },
-      { icon: "fa-solid fa-wand-magic-sparkles", label: "Prompt Engineering" },
-      { icon: "fa-solid fa-cloud", label: "Cloudinary" },
-    ],
+    "icon": "fa-solid fa-database",
+    "title": "Databases",
+    "tags": [
+      {
+        "icon": "fa-solid fa-leaf",
+        "label": "MongoDB"
+      },
+      {
+        "icon": "fa-solid fa-database",
+        "label": "MySQL"
+      },
+      {
+        "icon": "fa-solid fa-database",
+        "label": "PostgreSQL"
+      },
+      {
+        "icon": "fa-solid fa-database",
+        "label": "Prisma"
+      },
+      {
+        "icon": "fa-solid fa-fire",
+        "label": "Firebase"
+      }
+    ]
   },
   {
-    icon: "fa-solid fa-credit-card",
-    title: "Payments & DevOps",
-    tags: [
-      { icon: "fa-brands fa-stripe-s", label: "Stripe" },
-      { icon: "fa-brands fa-git-alt", label: "Git & GitHub" },
-      { icon: "fa-solid fa-truck-fast", label: "USPS API" },
-    ],
+    "icon": "fa-solid fa-robot",
+    "title": "AI & Integrations",
+    "tags": [
+      {
+        "icon": "fa-solid fa-microphone-lines",
+        "label": "ElevenLabs"
+      },
+      {
+        "icon": "fa-solid fa-heart-pulse",
+        "label": "Terra API"
+      },
+      {
+        "icon": "fa-solid fa-plug",
+        "label": "Ingram Micro"
+      },
+      {
+        "icon": "fa-solid fa-cloud",
+        "label": "Cloudinary"
+      }
+    ]
   },
   {
-    icon: "fa-solid fa-code",
-    title: "Frontend & CS",
-    tags: [
-      { icon: "fa-brands fa-html5", label: "HTML" },
-      { icon: "fa-brands fa-css3-alt", label: "CSS" },
-      { icon: "fa-brands fa-js", label: "JavaScript" },
-      { icon: "fa-brands fa-bootstrap", label: "Bootstrap" },
-      { icon: "fa-solid fa-wind", label: "Tailwind" },
-      { icon: "fa-brands fa-java", label: "Java" },
-    ],
+    "icon": "fa-solid fa-credit-card",
+    "title": "Payments & Shipping",
+    "tags": [
+      {
+        "icon": "fa-brands fa-stripe-s",
+        "label": "Stripe"
+      },
+      {
+        "icon": "fa-solid fa-truck-fast",
+        "label": "USPS API"
+      }
+    ]
   },
+  {
+    "title": "Version Control",
+    "icon": "fa-brands fa-git-alt",
+    "tags": [
+      {
+        "icon": "fa-brands fa-git-alt",
+        "label": "Git"
+      },
+      {
+        "icon": "fa-brands fa-github",
+        "label": "GitHub"
+      }
+    ]
+  }
 ];

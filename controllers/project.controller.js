@@ -7,6 +7,40 @@ import { deleteCloudinaryAsset } from "../services/cloudinary.service.js";
 
 // ─── Projects controller (CRUD + reorder) ───
 
+const text = (value) => String(value ?? "").trim();
+
+/** Normalize nested lists before saving: trim values, drop empty rows and duplicate links. */
+function cleanLinks(links) {
+  if (!Array.isArray(links)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const link of links) {
+    if (!link) continue;
+    const label = text(link.label);
+    const href = text(link.href);
+    if (!label || !href) continue;
+    const key = href.replace(/\/+$/, "").toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ label, href, icon: text(link.icon) || "fa-solid fa-arrow-up-right-from-square" });
+  }
+  return out;
+}
+
+function cleanTags(tags) {
+  if (!Array.isArray(tags)) return [];
+  return tags
+    .filter((tag) => tag && text(tag.label))
+    .map((tag) => ({ label: text(tag.label), icon: text(tag.icon) || "fa-solid fa-code" }));
+}
+
+function cleanImages(images) {
+  if (!Array.isArray(images)) return [];
+  return images
+    .filter((image) => image && text(image.url))
+    .map((image) => ({ url: text(image.url), caption: text(image.caption) }));
+}
+
 export async function createProject(req, res) {
   try {
     await ensureSeed();
@@ -19,12 +53,12 @@ export async function createProject(req, res) {
       badge: String(body.badge ?? ""),
       badgeIcon: String(body.badgeIcon ?? "fa-solid fa-star"),
       icon: String(body.icon ?? "fa-solid fa-star"),
-      title: body.title,
-      subtitle: String(body.subtitle ?? ""),
-      description: String(body.description ?? ""),
-      links: Array.isArray(body.links) ? body.links : [],
-      tags: Array.isArray(body.tags) ? body.tags : [],
-      images: Array.isArray(body.images) ? body.images : [],
+      title: text(body.title),
+      subtitle: text(body.subtitle),
+      description: text(body.description),
+      links: cleanLinks(body.links),
+      tags: cleanTags(body.tags),
+      images: cleanImages(body.images),
       visible: body.visible !== false,
       order: (last?.order ?? -1) + 1,
     });
@@ -55,14 +89,14 @@ export async function updateProject(req, res) {
     p.icon = set("icon", p.icon);
     p.subtitle = set("subtitle", p.subtitle);
     p.description = set("description", p.description);
-    if (Array.isArray(body.links)) p.links = body.links;
-    if (Array.isArray(body.tags)) p.tags = body.tags;
-    if (Array.isArray(body.images)) p.images = body.images;
+    if (Array.isArray(body.links)) p.links = cleanLinks(body.links);
+    if (Array.isArray(body.tags)) p.tags = cleanTags(body.tags);
+    if (Array.isArray(body.images)) p.images = cleanImages(body.images);
     if (body.visible !== undefined) p.visible = body.visible !== false;
 
     await p.save();
     if (Array.isArray(body.images)) {
-      const currentUrls = new Set(body.images.map((image) => String(image?.url || "")).filter(Boolean));
+      const currentUrls = new Set(cleanImages(body.images).map((image) => image.url));
       const removed = oldImages.filter((image) => image?.url && !currentUrls.has(String(image.url)));
       for (const image of removed) {
         const stillUsed = await ProjectModel.exists({

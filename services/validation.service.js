@@ -39,8 +39,23 @@ export function validateProject(body, { partial = false } = {}) {
   if (Array.isArray(body.tags) && body.tags.some((t) => !t || isBlank(t.label))) {
     errors.push("Every project tag needs a label");
   }
-  if (Array.isArray(body.links) && body.links.some((l) => !l || isBlank(l.label) || isBlank(l.href))) {
-    errors.push("Every project link needs a label and URL");
+  if (Array.isArray(body.links)) {
+    if (body.links.some((l) => !l || isBlank(l.label) || isBlank(l.href))) {
+      errors.push("Every project link needs a label and URL");
+    } else {
+      const seen = new Set();
+      for (const l of body.links) {
+        const key = String(l.href).trim().replace(/\/+$/, "").toLowerCase();
+        if (seen.has(key)) {
+          errors.push("Each project link must point to a unique URL");
+          break;
+        }
+        seen.add(key);
+      }
+    }
+  }
+  if (Array.isArray(body.images) && body.images.some((img) => !img || isBlank(img.url))) {
+    errors.push("Every project image needs a valid URL");
   }
   return firstError(errors);
 }
