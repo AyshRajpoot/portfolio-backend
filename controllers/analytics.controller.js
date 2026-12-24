@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import crypto from "node:crypto";
 import { connectDB } from "../config/db.js";
 import { AnalyticsVisitModel } from "../models/analytics-visit.model.js";
@@ -56,25 +57,32 @@ function isLocalOrPrivate(ip) {
 
 async function resolveGeo(req, ip) {
   const fromHeaders = headerGeo(req);
-  if (fromHeaders.country || fromHeaders.city) {
-    return { country: fromHeaders.country || "Unknown", city: fromHeaders.city || "Unknown" };
+  const fallback = { country: fromHeaders.country || "Unknown", city: fromHeaders.city || "Unknown" };
+  if (!isIP(ip) || isLocalOrPrivate(ip) || ip.startsWith("127.")) {
+    return fromHeaders.country || fromHeaders.city ? fallback : { country: "Local network", city: "Localhost" };
   }
-  if (isLocalOrPrivate(ip)) return { country: "Local network", city: "Localhost" };
   const cached = geoCache.get(ip);
-  if (cached && cached.expires > Date.now()) return cached.value;
-  try {
-    const response = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`, {
-      signal: AbortSignal.timeout(2500),
-    });
-    const result = await response.json();
-    const value = result?.success === false
-      ? { country: "Unknown", city: "Unknown" }
-      : { country: clean(result?.country || "Unknown", 100), city: clean(result?.city || "Unknown", 100) };
-    geoCache.set(ip, { value, expires: Date.now() + 60 * 60 * 1000 });
-    return value;
-  } catch {
-    return { country: "Unknown", city: "Unknown" };
+  let value = cached?.value;
+  if (!cached || cached.expires <= Date.now()) {
+    try {
+      const response = await fetch("https://ipwho.is/" + encodeURIComponent(ip), {
+        signal: AbortSignal.timeout(2500),
+      });
+      if (!response.ok) return fallback;
+      const result = await response.json();
+      if (!result.success) return fallback;
+      value = {
+        country: clean(result.country, 100), city: clean(result.city, 100),
+        organization: clean(result.connection?.org, 160), isp: clean(result.connection?.isp, 160),
+      };
+      if (geoCache.size >= 2000) geoCache.delete(geoCache.keys().next().value);
+      geoCache.set(ip, { value, expires: Date.now() + 3600000 });
+    } catch {
+      return fallback;
+    }
   }
+  return { ...value, country: fromHeaders.country || value.country || "Unknown",
+    city: fromHeaders.city || value.city || "Unknown" };
 }
 
 function pageData(body) {
@@ -99,41 +107,36 @@ export async function track(req, res) {
     const ua = clean(req.headers["user-agent"], 1000);
     const info = userAgentInfo(ua);
     const ip = requestIp(req);
-    const location = await resolveGeo(req, ip);
     const duration = Math.min(86400, Math.max(0, Number(req.body?.durationSeconds) || 0));
     const sections = sectionList(req.body);
-    let visit = await AnalyticsVisitModel.findOne({ sessionId });
-    if (!visit) {
-      visit = new AnalyticsVisitModel({
-        sessionId,
-        visitorId: clean(req.body?.visitorId, 100),
-        ip,
-        ipHash: hashIp(ip),
-        ...location,
-        userAgent: ua,
-        ...info,
-        referrer: clean(req.body?.referrer, 500),
-        sections,
-        firstSeenAt: now,
-        lastSeenAt: now,
-        pageViews: [{ ...page, startedAt: now, lastSeenAt: now, durationSeconds: duration }],
-      });
-    } else {
-      visit.lastSeenAt = now;
-      for (const section of sections) {
-        if (!visit.sections.includes(section)) visit.sections.push(section);
-      }
-      if (location.country !== "Unknown") visit.country = location.country;
-      if (location.city !== "Unknown") visit.city = location.city;
-      const current = visit.pageViews.find((item) => item.path === page.path);
-      if (current) {
-        current.lastSeenAt = now;
-        current.durationSeconds = Math.min(86400, Math.max(current.durationSeconds || 0, duration));
-      } else {
-        visit.pageViews.push({ ...page, startedAt: now, lastSeenAt: now, durationSeconds: duration });
+    const visitorId = clean(req.body?.visitorId, 100);
+    if (!await AnalyticsVisitModel.exists({ sessionId })) {
+      const returning = visitorId ? Boolean(await AnalyticsVisitModel.exists({ visitorId, sessionId: { $ne: sessionId } })) : false;
+      try {
+        await AnalyticsVisitModel.create({
+          sessionId, visitorId, returning, ip, ipHash: hashIp(ip), userAgent: ua, ...info,
+          referrer: clean(req.body?.referrer, 500), firstSeenAt: now, lastSeenAt: now,
+          sections, pageViews: [{ ...page, startedAt: now, lastSeenAt: now, durationSeconds: duration }],
+        });
+        const location = await resolveGeo(req, ip);
+        await AnalyticsVisitModel.updateOne({ sessionId }, { $set: location });
+        return res.status(204).end();
+      } catch (error) {
+        if (error.code !== 11000) throw error;
       }
     }
-    await visit.save();
+    // Concurrent beacons can arrive out of order. Only advance this visit's clocks.
+    const added = await AnalyticsVisitModel.updateOne(
+      { sessionId, "pageViews.path": { $ne: page.path } },
+      { $push: { pageViews: { ...page, startedAt: now, lastSeenAt: now, durationSeconds: duration } },
+        $max: { lastSeenAt: now }, $addToSet: { sections: { $each: sections } } }
+    );
+    if (!added.matchedCount) {
+      await AnalyticsVisitModel.updateOne({ sessionId, "pageViews.path": page.path }, {
+        $max: { lastSeenAt: now, "pageViews.$.lastSeenAt": now, "pageViews.$.durationSeconds": duration },
+        $addToSet: { sections: { $each: sections } },
+      });
+    }
     return res.status(204).end();
   } catch (error) {
     console.error("[analytics] track failed:", error.message);
@@ -165,7 +168,7 @@ export async function listVisits(req, res) {
   const [total, visits, summaryRows, countryList] = await Promise.all([
     AnalyticsVisitModel.countDocuments(filter),
     AnalyticsVisitModel.find(filter)
-      .sort({ lastSeenAt: -1 })
+      .sort({ firstSeenAt: -1, _id: -1 })
       .skip((page - 1) * pageSize)
       .limit(pageSize)
       .lean(),
@@ -188,6 +191,7 @@ export async function listVisits(req, res) {
       const pages = visit.pageViews || [];
       return {
         id: String(visit._id), sessionId: visit.sessionId, ip: visit.ip,
+        returning: visit.returning, organization: visit.organization, isp: visit.isp,
         country: visit.country, city: visit.city, device: visit.device,
         browser: visit.browser, os: visit.os, referrer: visit.referrer,
         firstSeenAt: visit.firstSeenAt, lastSeenAt: visit.lastSeenAt,
