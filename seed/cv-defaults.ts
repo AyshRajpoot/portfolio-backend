@@ -18,9 +18,9 @@ export const DEFAULT_CV: CvData = {
     maritalStatus: "Single",
   },
   education: [
-    { institute: "University of the Punjab", degree: "BS — Computer Science", year: "2025", score: "CGPA 3.24" },
-    { institute: "Government Degree College, Gujranwala", degree: "Intermediate", year: "2021", score: "932" },
-    { institute: "Government Girls High School", degree: "Matric", year: "2019", score: "959" },
+    { institute: "Government Girls High School", degree: "Matric", year: "2017–2019", score: "959" },
+    { institute: "Government Degree College, Gujranwala", degree: "ICS", year: "2019–2021", score: "932" },
+    { institute: "University of the Punjab", degree: "BSCS", year: "2021–2025", score: "CGPA 3.24" },
   ],
   experience: [
     {
