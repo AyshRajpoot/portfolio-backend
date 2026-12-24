@@ -3,7 +3,7 @@
 
 export const DEFAULT_CV = {
   name: "AYESHA",
-  role: "MERN Stack Developer",
+  role: "Software Engineer",
   photoUrl: "https://res.cloudinary.com/erspxhnu/image/upload/v1790231640/WhatsApp_Image_2026-09-18_at_11.47.35_PM.jpg",
   objective:
     "Motivated MERN stack backend developer with hands-on experience in building AI-based health and multi-domain platforms like Luna, CAB, Petronas and UFund, seeking a role to contribute in scalable backend systems, API development, authentication, JWT cookies, integrations with third-party services like Terra and ElevenLabs, and cloud-based media handling using Cloudinary — while further enhancing skills in full-stack and AI-driven applications.",
@@ -25,15 +25,15 @@ export const DEFAULT_CV = {
   experience: [
     {
       company: "Growmify",
-      period: "14/09/2025 — Continuing",
-      role: "Backend Developer (Internship)",
+      period: "14 September 2025 – 31 December 2026",
+      role: "Backend Developer",
       description:
         "Building MERN backends for multiple live projects including Luna (AI health platform), Petronas MBR-2026, CAB and UFund. Integrated Terra wearable API and ElevenLabs voice AI for chat & call features, implemented JWT authentication, authorization cookies, email notifications and Cloudinary media handling. Also worked on template-based email systems.",
     },
     {
       company: "Growmify",
-      period: "14/06/2025 — 12/09/2025",
-      role: "Frontend Developer (Internship)",
+      period: "8 January 2025 – 12 September 2025",
+      role: "Frontend Developer",
       description:
         "Gained hands-on frontend development experience — built project UIs using HTML, CSS, JavaScript, Bootstrap and Tailwind CSS.",
     },
