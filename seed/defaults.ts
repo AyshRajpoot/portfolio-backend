@@ -128,6 +128,7 @@ export const DEFAULT_SITE: SiteData = {
     ],
   },
   contact: {
+    whatsappNumber: "03324681079",
     label: "Get In Touch",
     title: "Contact",
     titleHighlight: "Me",

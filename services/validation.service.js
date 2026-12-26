@@ -132,6 +132,12 @@ export function validateSiteSection(key, value) {
     return value ? requireString(value.heading, "About heading") : null;
   }
   if (key === "contact") {
+    if (value?.whatsappNumber !== undefined) {
+      const number = typeof value.whatsappNumber === "string" ? value.whatsappNumber.replace(/[()\s.-]/g, "") : "";
+      if (!/^(?:03\d{9}|(?:\+|00)?(?:923\d{9}|(?!92)[1-9]\d{7,14}))$/.test(number)) {
+        return "Enter a valid WhatsApp number";
+      }
+    }
     const errors = [value && requireString(value.ctaTitle, "CTA title")];
     if (value && value.items !== undefined) {
       errors.push(requireArray(value.items, "Contact cards", { min: 1 }));

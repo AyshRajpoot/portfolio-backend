@@ -132,6 +132,7 @@ export const DEFAULT_SITE = {
     ],
   },
   contact: {
+    whatsappNumber: "03324681079",
     label: "Get In Touch",
     title: "Contact",
     titleHighlight: "Me",
@@ -140,7 +141,6 @@ export const DEFAULT_SITE = {
       { icon: "fa-solid fa-envelope", label: "Email", value: "ms.ayshrajpoot@gmail.com", href: "mailto:ms.ayshrajpoot@gmail.com" },
       { icon: "fa-brands fa-linkedin-in", label: "LinkedIn", value: "ayesha-arfan", href: "https://www.linkedin.com/in/ayesha-arfan-028764397" },
       { icon: "fa-solid fa-phone", label: "Phone", value: "0302 4875760", href: "tel:03024875760" },
-      { icon: "fa-brands fa-whatsapp", label: "WhatsApp", value: "0302 4875760", href: "https://wa.me/923024875760?text=Hi%20Ayesha!%20I%20came%20across%20your%20portfolio%20and%20would%20love%20to%20connect." },
       { icon: "fa-solid fa-location-dot", label: "Location", value: "Gujranwala, Pakistan", href: "" },
     ],
     ctaTitle: "Let's Build Something Amazing Together",
@@ -153,7 +153,6 @@ export const DEFAULT_SITE = {
   footer: {
     socials: [
       { icon: "fa-brands fa-linkedin-in", href: "https://www.linkedin.com/in/ayesha-arfan-028764397" },
-      { icon: "fa-brands fa-whatsapp", href: "https://wa.me/923024875760" },
       { icon: "fa-solid fa-envelope", href: "mailto:ms.ayshrajpoot@gmail.com" },
     ],
     text: "© {year} Ayesha — MERN Stack Developer. All rights reserved.",
