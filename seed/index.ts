@@ -5,7 +5,7 @@ import { ProjectModel } from "@backend/models/project.model";
 import { SkillCategoryModel } from "@backend/models/skill.model";
 import { AdminUserModel } from "@backend/models/admin-user.model";
 import { CVModel } from "@backend/models/cv.model";
-import { DEFAULT_SITE, DEFAULT_PROJECTS, DEFAULT_SKILLS, DEFAULT_ADMIN_THEME } from "./defaults";
+import { refreshAbout, DEFAULT_SITE, DEFAULT_PROJECTS, DEFAULT_SKILLS, DEFAULT_ADMIN_THEME } from "./defaults";
 import { DEFAULT_CV } from "./cv-defaults";
 import { hashPassword } from "@backend/services/auth.service";
 import type { SiteData, ProjectData, SkillData } from "@/lib/types";
@@ -102,6 +102,7 @@ export async function getSitePayload() {
   ]);
 
   const config: SiteData = safeParse<SiteData>(cfgRow?.data, DEFAULT_SITE);
+  config.about = refreshAbout(config.about);
 
   const projects: ProjectData[] = projectRows.map((p) => ({
     id: String(p._id),

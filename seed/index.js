@@ -5,7 +5,7 @@ import { ProjectModel } from "../models/project.model.js";
 import { SkillCategoryModel } from "../models/skill.model.js";
 import { AdminUserModel } from "../models/admin-user.model.js";
 import { CVModel } from "../models/cv.model.js";
-import { DEFAULT_SITE, DEFAULT_PROJECTS, DEFAULT_SKILLS, DEFAULT_ADMIN_THEME } from "./defaults.js";
+import { refreshAbout, DEFAULT_SITE, DEFAULT_PROJECTS, DEFAULT_SKILLS, DEFAULT_ADMIN_THEME } from "./defaults.js";
 import { DEFAULT_CV } from "./cv-defaults.js";
 import { hashPassword } from "../services/auth.service.js";
 import { decryptSecret, encryptSecret } from "../services/secret.service.js";
@@ -169,6 +169,7 @@ export async function getSitePayload() {
   // stored config me se jo keys missing hon (e.g. purana partial theme save)
   // unhe DEFAULT_SITE se fill karo — isse navbar bg waghera kabhi undefined nahi hoga
   const config = deepMergeDefaults(DEFAULT_SITE, safeParse(cfgRow?.data, {}));
+  config.about = refreshAbout(config.about);
 
   const projects = projectRows.map((p) => ({
     id: String(p._id),

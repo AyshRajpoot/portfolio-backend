@@ -8,6 +8,17 @@ export const DEFAULT_ADMIN_THEME = {
   preset: "Violet",
 };
 
+// Upgrade the original copy only when the saved text is still unchanged.
+const originalAboutParagraphs = [
+      "I'm a passionate **MERN Stack Developer** from Gujranwala, Pakistan. I've built production backends for multiple live platforms — an AI health platform (Luna), a custom QR button e-commerce app (CAB), and the Petronas Malaysia Bid Round (MBR 2026) platform.",
+      "My work covers the full backend lifecycle: REST APIs, JWT authentication, Stripe payments, email systems, Cloudinary media handling, and AI integrations with **Terra** and **ElevenLabs**.",
+];
+
+export function refreshAbout(about: typeof DEFAULT_SITE.about) {
+  if (about?.heading !== "My Journey" || JSON.stringify(about.paragraphs) !== JSON.stringify(originalAboutParagraphs)) return about;
+  return { ...about, heading: DEFAULT_SITE.about.heading, paragraphs: [...DEFAULT_SITE.about.paragraphs] };
+}
+
 export const DEFAULT_SITE: SiteData = {
   seo: {
     title: "Ayesha — MERN Stack Developer",
@@ -109,11 +120,11 @@ export const DEFAULT_SITE: SiteData = {
     title: "About",
     titleHighlight: "Me",
     description: "",
-    heading: "My Journey",
+    heading: "Full Stack Developer",
     headingIcon: "fa-solid fa-user-gear",
     paragraphs: [
-      "I'm a passionate **MERN Stack Developer** from Gujranwala, Pakistan. I've built production backends for multiple live platforms — an AI health platform (Luna), a custom QR button e-commerce app (CAB), and the Petronas Malaysia Bid Round (MBR 2026) platform.",
-      "My work covers the full backend lifecycle: REST APIs, JWT authentication, Stripe payments, email systems, Cloudinary media handling, and AI integrations with **Terra** and **ElevenLabs**.",
+      "I build web applications for e-commerce and digital health. Based in Gujranwala, Pakistan, I work with **React and Next.js** on the frontend and **Node.js, Express and MongoDB** on the backend.",
+      "For **Luna**, I connected wearable health data through Terra and integrated ElevenLabs for voice conversations. For **Create A Button**, I built backend services for custom QR button designs and Stripe checkout.",
     ],
   },
   contact: {
