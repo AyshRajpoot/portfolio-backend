@@ -62,8 +62,9 @@ export async function deleteProject(id: string) {
 
 export async function reorderProjects(ids: string[]) {
   await connectDB();
-  for (let i = 0; i < ids.length; i++) {
-    await ProjectModel.updateOne({ _id: ids[i] }, { $set: { order: i } });
-  }
+  const result = await ProjectModel.bulkWrite(ids.map((id, order) => ({
+    updateOne: { filter: { _id: id }, update: { $set: { order } } },
+  })));
+  if (result.matchedCount !== ids.length) return NextResponse.json({ error: "Project list changed" }, { status: 409 });
   return NextResponse.json({ ok: true });
 }

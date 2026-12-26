@@ -145,9 +145,10 @@ export async function reorderProjects(req, res) {
   try {
     await connectDB();
     const ids = req.body?.ids;
-    for (let i = 0; i < ids.length; i++) {
-      await ProjectModel.updateOne({ _id: ids[i] }, { $set: { order: i } });
-    }
+    const result = await ProjectModel.bulkWrite(ids.map((id, order) => ({
+      updateOne: { filter: { _id: id }, update: { $set: { order } } },
+    })));
+    if (result.matchedCount !== ids.length) return res.status(409).json({ error: "Project list changed" });
     res.json({ ok: true });
   } catch {
     res.status(500).json({ error: "Reorder failed" });
