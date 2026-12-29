@@ -5,7 +5,7 @@ import { ProjectModel } from "../models/project.model.js";
 import { SkillCategoryModel } from "../models/skill.model.js";
 import { AdminUserModel } from "../models/admin-user.model.js";
 import { CVModel } from "../models/cv.model.js";
-import { refreshAbout, DEFAULT_SITE, DEFAULT_PROJECTS, DEFAULT_SKILLS, DEFAULT_ADMIN_THEME } from "./defaults.js";
+import { projectTags, refreshAbout, DEFAULT_SITE, DEFAULT_PROJECTS, DEFAULT_SKILLS, DEFAULT_ADMIN_THEME } from "./defaults.js";
 import { DEFAULT_CV } from "./cv-defaults.js";
 import { hashPassword } from "../services/auth.service.js";
 import { decryptSecret, encryptSecret } from "../services/secret.service.js";
@@ -181,7 +181,7 @@ export async function getSitePayload() {
     subtitle: p.subtitle ?? "",
     description: p.description ?? "",
     links: safeParse(p.links, []),
-    tags: safeParse(p.tags, []),
+    tags: projectTags(p.title ?? "", safeParse(p.tags, [])),
     images: safeParse(p.images, []),
     visible: p.visible !== false,
     order: p.order ?? 0,

@@ -5,7 +5,7 @@ import { ProjectModel } from "@backend/models/project.model";
 import { SkillCategoryModel } from "@backend/models/skill.model";
 import { AdminUserModel } from "@backend/models/admin-user.model";
 import { CVModel } from "@backend/models/cv.model";
-import { refreshAbout, DEFAULT_SITE, DEFAULT_PROJECTS, DEFAULT_SKILLS, DEFAULT_ADMIN_THEME } from "./defaults";
+import { projectTags, refreshAbout, DEFAULT_SITE, DEFAULT_PROJECTS, DEFAULT_SKILLS, DEFAULT_ADMIN_THEME } from "./defaults";
 import { DEFAULT_CV } from "./cv-defaults";
 import { hashPassword } from "@backend/services/auth.service";
 import type { SiteData, ProjectData, SkillData } from "@/lib/types";
@@ -114,7 +114,7 @@ export async function getSitePayload() {
     subtitle: p.subtitle ?? "",
     description: p.description ?? "",
     links: safeParse(p.links, []),
-    tags: safeParse(p.tags, []),
+    tags: projectTags(p.title ?? "", safeParse(p.tags, [])),
     images: safeParse(p.images, []),
     order: p.order ?? 0,
   }));

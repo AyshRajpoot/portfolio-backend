@@ -24,10 +24,15 @@ const extendedAboutParagraphs = [
       "I’ve also built **AI chatbots and voice calling agents**. I connect them to application data through APIs so they can respond to users in both text and voice conversations.",
 ];
 
+const conciseAboutParagraphs = [
+      "I hold a **BS in Computer Science (BSCS)** from the University of the Punjab. I’ve built responsive interfaces with React and Next.js and developed REST APIs with Node.js, Express and MongoDB.",
+      "I build **AI chatbots and voice calling agents** and integrate third-party APIs for payments, email and media storage.",
+];
+
 export function refreshAbout(about) {
   const paragraphs = JSON.stringify(about?.paragraphs);
   const original = about?.heading === "My Journey" && paragraphs === JSON.stringify(originalAboutParagraphs);
-  const previous = about?.heading === "Full Stack Developer" && [previousAboutParagraphs, extendedAboutParagraphs].some(copy => paragraphs === JSON.stringify(copy));
+  const previous = about?.heading === "Full Stack Developer" && [previousAboutParagraphs, extendedAboutParagraphs, conciseAboutParagraphs].some(copy => paragraphs === JSON.stringify(copy));
   if (!original && !previous) return about;
   return { ...about, heading: DEFAULT_SITE.about.heading, paragraphs: [...DEFAULT_SITE.about.paragraphs] };
 }
@@ -141,8 +146,8 @@ export const DEFAULT_SITE = {
     heading: "Full Stack Developer",
     headingIcon: "fa-solid fa-user-gear",
     paragraphs: [
-      "I hold a **BS in Computer Science (BSCS)** from the University of the Punjab. I’ve built responsive interfaces with React and Next.js and developed REST APIs with Node.js, Express and MongoDB.",
-      "I build **AI chatbots and voice calling agents** and integrate third-party APIs for payments, email and media storage.",
+      "I’m a full stack developer with a **BS in Computer Science (BSCS)** from the University of the Punjab. I build responsive interfaces with React and Next.js, develop REST APIs with Node.js, Express and MongoDB, and integrate third-party services for payments and email.",
+      "I’ve also built **AI chatbots and voice calling agents**. I’m **actively looking for a full stack or backend developer role** where I can work on web applications and AI integrations.",
     ],
   },
   contact: {
@@ -176,6 +181,28 @@ export const DEFAULT_SITE = {
 const CLOUD = "https://res.cloudinary.com/erspxhnu/image/upload";
 
 // ─── Seed projects (order matters — drives alternating layout) ───
+
+const LUNA_MOBILE_TAGS = [
+  { icon: "fa-brands fa-node-js", label: "Node.js" },
+  { icon: "fa-solid fa-server", label: "Express.js" },
+  { icon: "fa-solid fa-leaf", label: "MongoDB" },
+  { icon: "fa-solid fa-plug", label: "REST API" },
+  { icon: "fa-solid fa-database", label: "Redis" },
+  { icon: "fa-solid fa-clock", label: "Cron Jobs" },
+  { icon: "fa-brands fa-stripe-s", label: "Stripe" },
+  { icon: "fa-solid fa-cloud", label: "Cloudinary" },
+  { icon: "fa-solid fa-envelope", label: "Email" },
+  { icon: "fa-solid fa-microphone-lines", label: "ElevenLabs" },
+  { icon: "fa-solid fa-heart-pulse", label: "Terra API" },
+  { icon: "fa-solid fa-robot", label: "AI Chatbot" },
+  { icon: "fa-solid fa-headset", label: "AI Calling Agents" },
+];
+
+export function projectTags(title, tags) {
+  // The existing mobile app was saved as "Luna Moble Application" without tags.
+  return !tags.length && /^Luna[\s—–-]+Mobi?le App(?:lication)?$/i.test(title.trim())
+    ? LUNA_MOBILE_TAGS : tags;
+}
 
 export const DEFAULT_PROJECTS = [
   {
@@ -328,16 +355,7 @@ export const DEFAULT_PROJECTS = [
     description:
       "**Luna Mobile Application** connects Terra wearable data with an AI health assistant, bringing activity, sleep and recovery insights into one voice-first experience. It talks to a Node.js and Express REST API backed by MongoDB, syncs wearables through Terra API, and powers natural AI calling agents and AI chatbot conversations with ElevenLabs voice technology.",
     links: [],
-    tags: [
-      { icon: "fa-solid fa-heart-pulse", label: "Terra API" },
-      { icon: "fa-solid fa-microphone-lines", label: "ElevenLabs" },
-      { icon: "fa-solid fa-headset", label: "AI Calling Agents" },
-      { icon: "fa-solid fa-robot", label: "AI Chatbot" },
-      { icon: "fa-solid fa-plug", label: "REST API" },
-      { icon: "fa-solid fa-leaf", label: "MongoDB" },
-      { icon: "fa-brands fa-node-js", label: "Node.js" },
-      { icon: "fa-solid fa-server", label: "Express.js" },
-    ],
+    tags: LUNA_MOBILE_TAGS,
     images: [],
   },
   {
