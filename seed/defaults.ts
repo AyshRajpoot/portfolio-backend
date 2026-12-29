@@ -30,10 +30,15 @@ const conciseAboutParagraphs = [
       "I build **AI chatbots and voice calling agents** and integrate third-party APIs for payments, email and media storage.",
 ];
 
+const availabilityAboutParagraphs = [
+      "I’m a full stack developer with a **BS in Computer Science (BSCS)** from the University of the Punjab. I build responsive interfaces with React and Next.js, develop REST APIs with Node.js, Express and MongoDB, and integrate third-party services for payments and email.",
+      "I’ve also built **AI chatbots and voice calling agents**. I’m **actively looking for a full stack or backend developer role** where I can work on web applications and AI integrations.",
+];
+
 export function refreshAbout(about: typeof DEFAULT_SITE.about) {
   const paragraphs = JSON.stringify(about?.paragraphs);
   const original = about?.heading === "My Journey" && paragraphs === JSON.stringify(originalAboutParagraphs);
-  const previous = about?.heading === "Full Stack Developer" && [previousAboutParagraphs, extendedAboutParagraphs, conciseAboutParagraphs].some(copy => paragraphs === JSON.stringify(copy));
+  const previous = about?.heading === "Full Stack Developer" && [previousAboutParagraphs, extendedAboutParagraphs, conciseAboutParagraphs, availabilityAboutParagraphs].some(copy => paragraphs === JSON.stringify(copy));
   if (!original && !previous) return about;
   return { ...about, heading: DEFAULT_SITE.about.heading, paragraphs: [...DEFAULT_SITE.about.paragraphs] };
 }
@@ -142,8 +147,8 @@ export const DEFAULT_SITE: SiteData = {
     heading: "Full Stack Developer",
     headingIcon: "fa-solid fa-user-gear",
     paragraphs: [
-      "I’m a full stack developer with a **BS in Computer Science (BSCS)** from the University of the Punjab. I build responsive interfaces with React and Next.js, develop REST APIs with Node.js, Express and MongoDB, and integrate third-party services for payments and email.",
-      "I’ve also built **AI chatbots and voice calling agents**. I’m **actively looking for a full stack or backend developer role** where I can work on web applications and AI integrations.",
+      "I specialize in building web applications that connect intuitive interfaces with reliable backend services. I hold a **BS in Computer Science (BSCS)** from the University of the Punjab and work with React, Next.js, Node.js, Express and MongoDB.",
+      "I’ve developed **AI chatbots and voice calling agents** and integrated third-party APIs for payments, email and media storage. I’m **actively seeking a full stack or backend development role**.",
     ],
   },
   contact: {
