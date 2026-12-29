@@ -6,7 +6,7 @@ export const DEFAULT_CV: CvData = {
   name: "AYESHA",
   role: "Full Stack Developer",
   objective:
-    "Motivated MERN stack backend developer with hands-on experience in building AI-based health and multi-domain platforms like Luna, CAB, Petronas and UFund, seeking a role to contribute in scalable backend systems, API development, authentication, JWT cookies, integrations with third-party services like Terra and ElevenLabs, and cloud-based media handling using Cloudinary — while further enhancing skills in full-stack and AI-driven applications.",
+    "Computer Science graduate (BSCS) from the University of the Punjab with full stack development experience in e-commerce and digital health. Built responsive interfaces with React and Next.js, developed REST APIs with Node.js, Express and MongoDB, and integrated third-party services for payments, AI chatbots and voice calling agents.",
   contact: {
     email: "ms.ayshrajpoot@gmail.com",
     phone: "03024875760",
@@ -86,3 +86,5 @@ export const DEFAULT_CV: CvData = {
   interests: ["Programming", "AI", "Surfing the Internet", "Book Reading", "Cricket"],
   activities: ["Enhancing my programming skills"],
 };
+
+export const LEGACY_OBJECTIVE = "Motivated MERN stack backend developer with hands-on experience in building AI-based health and multi-domain platforms like Luna, CAB, Petronas and UFund, seeking a role to contribute in scalable backend systems, API development, authentication, JWT cookies, integrations with third-party services like Terra and ElevenLabs, and cloud-based media handling using Cloudinary — while further enhancing skills in full-stack and AI-driven applications.";

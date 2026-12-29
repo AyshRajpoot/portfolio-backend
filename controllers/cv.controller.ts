@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ensureSeed } from "@backend/seed";
 import { CVModel } from "@backend/models/cv.model";
-import { DEFAULT_CV } from "@backend/seed/cv-defaults";
+import { DEFAULT_CV, LEGACY_OBJECTIVE } from "@backend/seed/cv-defaults";
 import type { CvData } from "@/lib/types";
 
 // ─── CV controller — single-page CV data (get/update) ───
@@ -11,6 +11,7 @@ export async function getCv(): Promise<CvData> {
   const cv = await CVModel.findById("main").lean();
   if (!cv) return DEFAULT_CV;
   const { _id, __v, createdAt, updatedAt, ...rest } = cv as Record<string, unknown>;
+  if (rest.objective === LEGACY_OBJECTIVE) rest.objective = DEFAULT_CV.objective;
   return rest as unknown as CvData;
 }
 

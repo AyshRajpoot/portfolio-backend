@@ -1,6 +1,6 @@
 import { ensureSeed } from "../seed/index.js";
 import { CVModel } from "../models/cv.model.js";
-import { DEFAULT_CV } from "../seed/cv-defaults.js";
+import { DEFAULT_CV, LEGACY_OBJECTIVE } from "../seed/cv-defaults.js";
 import { validateCv } from "../services/validation.service.js";
 
 // ─── CV controller — single-page CV data (get/update) ───
@@ -10,6 +10,7 @@ export async function getCv() {
   const cv = await CVModel.findById("main").lean();
   if (!cv) return DEFAULT_CV;
   const { _id, __v, createdAt, updatedAt, ...rest } = cv;
+  if (rest.objective === LEGACY_OBJECTIVE) rest.objective = DEFAULT_CV.objective;
   return rest;
 }
 
