@@ -13,8 +13,16 @@ const originalAboutParagraphs = [
       "My work covers the full backend lifecycle: REST APIs, JWT authentication, Stripe payments, email systems, Cloudinary media handling, and AI integrations with **Terra** and **ElevenLabs**.",
 ];
 
+const previousAboutParagraphs = [
+      "I build web applications for e-commerce and digital health. Based in Gujranwala, Pakistan, I work with **React and Next.js** on the frontend and **Node.js, Express and MongoDB** on the backend.",
+      "For **Luna**, I connected wearable health data through Terra and integrated ElevenLabs for voice conversations. For **Create A Button**, I built backend services for custom QR button designs and Stripe checkout.",
+];
+
 export function refreshAbout(about) {
-  if (about?.heading !== "My Journey" || JSON.stringify(about.paragraphs) !== JSON.stringify(originalAboutParagraphs)) return about;
+  const paragraphs = JSON.stringify(about?.paragraphs);
+  const original = about?.heading === "My Journey" && paragraphs === JSON.stringify(originalAboutParagraphs);
+  const previous = about?.heading === "Full Stack Developer" && paragraphs === JSON.stringify(previousAboutParagraphs);
+  if (!original && !previous) return about;
   return { ...about, heading: DEFAULT_SITE.about.heading, paragraphs: [...DEFAULT_SITE.about.paragraphs] };
 }
 
@@ -127,8 +135,9 @@ export const DEFAULT_SITE = {
     heading: "Full Stack Developer",
     headingIcon: "fa-solid fa-user-gear",
     paragraphs: [
-      "I build web applications for e-commerce and digital health. Based in Gujranwala, Pakistan, I work with **React and Next.js** on the frontend and **Node.js, Express and MongoDB** on the backend.",
-      "For **Luna**, I connected wearable health data through Terra and integrated ElevenLabs for voice conversations. For **Create A Button**, I built backend services for custom QR button designs and Stripe checkout.",
+      "I’m a full stack developer based in Gujranwala, Pakistan. I hold a **BS in Computer Science (BSCS)** from the University of the Punjab. I started in frontend development, building responsive interfaces, and moved into backend development to work on the APIs and databases behind them.",
+      "I use **React and Next.js** for interfaces and **Node.js, Express and MongoDB** for backend services. My experience includes designing REST APIs, implementing authentication and integrating third-party services for payments, email and media storage.",
+      "I’ve also built **AI chatbots and voice calling agents**. I connect them to application data through APIs so they can respond to users in both text and voice conversations.",
     ],
   },
   contact: {
