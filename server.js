@@ -27,16 +27,14 @@ app.use((req, res, next) => {
 });
 
 // ─── middleware ───
-// APP_ORIGIN set ho to sirf wohi origins allow karo, warna same-origin
-// requests (default) + dev proxy work karte hain.
-app.use(
-  cors({
-    // Production API ko sirf explicitly configured frontend origins se allow
-    // karo; missing APP_ORIGIN par kisi bhi frontend ko access na do.
-    origin: env.corsOrigins.length ? env.corsOrigins : false,
-    credentials: true,
-  })
-);
+// Local previews may submit public visits without access to private APIs.
+const previewOrigins = [...env.corsOrigins, /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/];
+app.use(cors((req, done) => {
+  if (req.path === "/api/analytics/track") {
+    return done(null, { origin: previewOrigins, methods: ["POST"], allowedHeaders: ["Content-Type"] });
+  }
+  done(null, { origin: env.corsOrigins.length ? env.corsOrigins : false, credentials: true });
+}));
 app.use(express.json({ limit: "15mb" }));
 app.use(cookieParser());
 

@@ -12,6 +12,7 @@ const analyticsVisitSchema = new mongoose.Schema({
   sessionId: { type: String, required: true, unique: true, index: true },
   visitorId: { type: String, default: "", maxlength: 100, index: true },
   ip: { type: String, default: "", maxlength: 100 },
+  isLocalhost: Boolean,
   returning: { type: Boolean, default: false },
   organization: { type: String, default: "", maxlength: 160 },
   isp: { type: String, default: "", maxlength: 160 },

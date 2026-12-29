@@ -97,6 +97,15 @@ function sectionList(body) {
   return [...new Set(body.sections.map((value) => clean(value, 40)).filter(Boolean))].slice(0, 20);
 }
 
+const loopback = ["127.0.0.1", "::1", "::ffff:127.0.0.1"];
+function localVisit(req, ip) {
+  const url = req.headers.origin || req.headers.referer;
+  if (!url) return loopback.includes(ip);
+  try {
+    return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname);
+  } catch { return false; }
+}
+
 export async function track(req, res) {
   try {
     await connectDB();
@@ -114,7 +123,7 @@ export async function track(req, res) {
       const returning = visitorId ? Boolean(await AnalyticsVisitModel.exists({ visitorId, sessionId: { $ne: sessionId } })) : false;
       try {
         await AnalyticsVisitModel.create({
-          sessionId, visitorId, returning, ip, ipHash: hashIp(ip), userAgent: ua, ...info,
+          sessionId, visitorId, returning, ip, isLocalhost: localVisit(req, ip), ipHash: hashIp(ip), userAgent: ua, ...info,
           referrer: clean(req.body?.referrer, 500), firstSeenAt: now, lastSeenAt: now,
           sections, pageViews: [{ ...page, startedAt: now, lastSeenAt: now, durationSeconds: duration }],
         });
@@ -158,6 +167,10 @@ export async function listVisits(req, res) {
   const pageSize = Math.min(50, Math.max(1, Number(req.query.pageSize) || 10));
   const page = Math.max(1, Number(req.query.page) || 1);
   const filter = {};
+  if (req.query.ip) filter.ip = clean(req.query.ip, 100);
+  if (req.query.source === "localhost") {
+    filter.$or = [{ isLocalhost: true }, { isLocalhost: { $exists: false }, ip: { $in: loopback } }];
+  }
   if (req.query.country) filter.country = clean(req.query.country, 100);
   if (req.query.device) filter.device = clean(req.query.device, 80);
   if (req.query.from || req.query.to) {
@@ -190,7 +203,7 @@ export async function listVisits(req, res) {
     items: visits.map((visit) => {
       const pages = visit.pageViews || [];
       return {
-        id: String(visit._id), sessionId: visit.sessionId, ip: visit.ip,
+        id: String(visit._id), sessionId: visit.sessionId, ip: visit.ip, isLocalhost: visit.isLocalhost ?? loopback.includes(visit.ip),
         returning: visit.returning, organization: visit.organization, isp: visit.isp,
         country: visit.country, city: visit.city, device: visit.device,
         browser: visit.browser, os: visit.os, referrer: visit.referrer,
