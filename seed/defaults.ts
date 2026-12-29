@@ -19,10 +19,16 @@ const previousAboutParagraphs = [
       "For **Luna**, I connected wearable health data through Terra and integrated ElevenLabs for voice conversations. For **Create A Button**, I built backend services for custom QR button designs and Stripe checkout.",
 ];
 
+const extendedAboutParagraphs = [
+      "I’m a full stack developer based in Gujranwala, Pakistan. I hold a **BS in Computer Science (BSCS)** from the University of the Punjab. I started in frontend development, building responsive interfaces, and moved into backend development to work on the APIs and databases behind them.",
+      "I use **React and Next.js** for interfaces and **Node.js, Express and MongoDB** for backend services. My experience includes designing REST APIs, implementing authentication and integrating third-party services for payments, email and media storage.",
+      "I’ve also built **AI chatbots and voice calling agents**. I connect them to application data through APIs so they can respond to users in both text and voice conversations.",
+];
+
 export function refreshAbout(about: typeof DEFAULT_SITE.about) {
   const paragraphs = JSON.stringify(about?.paragraphs);
   const original = about?.heading === "My Journey" && paragraphs === JSON.stringify(originalAboutParagraphs);
-  const previous = about?.heading === "Full Stack Developer" && paragraphs === JSON.stringify(previousAboutParagraphs);
+  const previous = about?.heading === "Full Stack Developer" && [previousAboutParagraphs, extendedAboutParagraphs].some(copy => paragraphs === JSON.stringify(copy));
   if (!original && !previous) return about;
   return { ...about, heading: DEFAULT_SITE.about.heading, paragraphs: [...DEFAULT_SITE.about.paragraphs] };
 }
@@ -131,9 +137,8 @@ export const DEFAULT_SITE: SiteData = {
     heading: "Full Stack Developer",
     headingIcon: "fa-solid fa-user-gear",
     paragraphs: [
-      "I’m a full stack developer based in Gujranwala, Pakistan. I hold a **BS in Computer Science (BSCS)** from the University of the Punjab. I started in frontend development, building responsive interfaces, and moved into backend development to work on the APIs and databases behind them.",
-      "I use **React and Next.js** for interfaces and **Node.js, Express and MongoDB** for backend services. My experience includes designing REST APIs, implementing authentication and integrating third-party services for payments, email and media storage.",
-      "I’ve also built **AI chatbots and voice calling agents**. I connect them to application data through APIs so they can respond to users in both text and voice conversations.",
+      "I hold a **BS in Computer Science (BSCS)** from the University of the Punjab. I’ve built responsive interfaces with React and Next.js and developed REST APIs with Node.js, Express and MongoDB.",
+      "I build **AI chatbots and voice calling agents** and integrate third-party APIs for payments, email and media storage.",
     ],
   },
   contact: {
