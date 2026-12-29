@@ -171,7 +171,10 @@ export async function listVisits(req, res) {
   if (req.query.source === "localhost") {
     filter.$or = [{ isLocalhost: true }, { isLocalhost: { $exists: false }, ip: { $in: loopback } }];
   }
-  if (req.query.country) filter.country = clean(req.query.country, 100);
+  if (req.query.country) {
+    const country = clean(req.query.country, 100);
+    filter.country = /^(pk|pakistan)$/i.test(country) ? /^(pk|pakistan)$/i : country;
+  }
   if (req.query.device) filter.device = clean(req.query.device, 80);
   if (req.query.from || req.query.to) {
     filter.firstSeenAt = {};
